@@ -1,8 +1,8 @@
 using UnityEngine;
 
 // ダメージを受けられるもの（敵・ボス）に付ける。
-// 呼ぶ人：自機の弾（Aさん）。弾が当たった相手にこれがあれば TakeDamage を呼ぶ。
-// 作る人：敵・ボス（Bさん）。HP を減らし、0 になったら倒れる。
+// 呼ぶ人：自機の弾（笹）。弾が当たった相手にこれがあれば TakeDamage を呼ぶ。
+// 作る人：敵・ボス（佐野）。HP を減らし、0 になったら倒れる。
 public interface IDamageable
 {
     /// <summary>ダメージを受ける。</summary>

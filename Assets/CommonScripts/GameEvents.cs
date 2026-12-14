@@ -12,25 +12,25 @@ using UnityEngine;
 //   private void HandleEnemyKilled(EnemyType type, bool isStealth, Vector2 position) { ... }
 public static class GameEvents
 {
-    // 雑魚敵が倒れた。知らせる：敵（Bさん）／受け取る：スコア（Cさん）・音（Aさん）
+    // 雑魚敵が倒れた。知らせる：敵（佐野）／受け取る：スコア（髙梨）・音（笹）
     public static event Action<EnemyType, bool, Vector2> OnEnemyKilled;
 
-    // 自機が敵の攻撃を受けた。知らせる：自機（Aさん）／受け取る：残機表示（Cさん）・音（Aさん）
+    // 自機が敵の攻撃を受けた。知らせる：自機（笹）／受け取る：残機表示（髙梨）・音（笹）
     public static event Action OnPlayerHit;
 
-    // 残機が 0 になった。知らせる：自機（Aさん）／受け取る：ゲームオーバー画面（Cさん）
+    // 残機が 0 になった。知らせる：自機（笹）／受け取る：ゲームオーバー画面（髙梨）
     public static event Action OnPlayerDied;
 
-    // ボス戦が始まった。知らせる：ボス（Bさん）／受け取る：スクロール停止・ボス表示・BGM
+    // ボス戦が始まった。知らせる：ボス（佐野）／受け取る：スクロール停止・ボス表示・BGM
     public static event Action OnBossStarted;
 
-    // ボスの怒りレベル（1〜5）が変わった。知らせる：ボス（Bさん）／受け取る：画面の縁の色・ゲージ表示（Cさん）
+    // ボスの怒りレベル（1〜5）が変わった。知らせる：ボス（佐野）／受け取る：画面の縁の色・ゲージ表示（髙梨）
     public static event Action<int> OnBossAngerChanged;
 
-    // ボスを倒した。知らせる：ボス（Bさん）／受け取る：タイム集計・リザルト（Cさん）
+    // ボスを倒した。知らせる：ボス（佐野）／受け取る：タイム集計・リザルト（髙梨）
     public static event Action OnBossDefeated;
 
-    // 敵の気づき具合が変わった。知らせる：敵（Bさん）／受け取る：画面の縁の色（Cさん）・音（Aさん）
+    // 敵の気づき具合が変わった。知らせる：敵（佐野）／受け取る：画面の縁の色（髙梨）・音（笹）
     public static event Action<AwarenessState> OnAwarenessChanged;
 
     /// <summary>雑魚敵が倒れたことを知らせる。</summary>

@@ -1,6 +1,6 @@
 // 敵がプレイヤーにどれだけ気づいているか（発見システムの3段階）。
-// 変える人：敵（Bさん）。変わったら GameEvents.RaiseAwarenessChanged で知らせる。
-// 読む人：マーク表示・画面の縁の色（Bさん・Cさん）。
+// 変える人：敵（佐野）。変わったら GameEvents.RaiseAwarenessChanged で知らせる。
+// 読む人：マーク表示・画面の縁の色（佐野・髙梨）。
 public enum AwarenessState
 {
     // 通常。気づいていない。不意打ちできる

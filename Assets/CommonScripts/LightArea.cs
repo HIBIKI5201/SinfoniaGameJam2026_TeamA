@@ -1,8 +1,8 @@
 using UnityEngine;
 
 // 光が届く範囲。光を出すもの（自機・弾・提灯・サーチライト）に付ける。
-// 付ける人：自機・弾（Aさん）、提灯・サーチライト（Bさん）。
-// 読む人：敵・ボス（Bさん）。OnTriggerEnter2D などで LightArea を見つけたら Kind を見て反応する。
+// 付ける人：自機・弾（笹）、提灯・サーチライト（佐野）。
+// 読む人：敵・ボス（佐野）。OnTriggerEnter2D などで LightArea を見つけたら Kind を見て反応する。
 // 範囲は同じ GameObject の Collider2D（Is Trigger をオン）で決める。
 [RequireComponent(typeof(Collider2D))]
 public class LightArea : MonoBehaviour
