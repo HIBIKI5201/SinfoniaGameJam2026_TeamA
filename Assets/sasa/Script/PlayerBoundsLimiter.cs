@@ -6,8 +6,6 @@ public class PlayerBoundsLimiter : MonoBehaviour
     private Camera _mainCamera;
     private BoxCollider2D _collider;
 
-    private const float BoundaryOffset = 0.01f;
-
     /// <summary>必要なコンポーネントを取得する。</summary>
     void Awake()
     {
@@ -15,10 +13,8 @@ public class PlayerBoundsLimiter : MonoBehaviour
         _collider = GetComponent<BoxCollider2D>();
     }
 
-    /// <summary>画面外へ向かう速度を制限する。</summary>
-    public Vector2 ClampVelocity(
-        Vector2 velocity,
-        Vector2 scrollVelocity)
+    /// <summary>カメラの表示範囲内にプレイヤーの位置を制限する。</summary>
+    public Vector2 ClampPosition(Vector2 position)
     {
         // プレイヤーと同じZ座標の平面を用意する
         Plane playerPlane = new Plane(
@@ -39,7 +35,7 @@ public class PlayerBoundsLimiter : MonoBehaviour
         float minY = float.PositiveInfinity;
         float maxY = float.NegativeInfinity;
 
-        // カメラの表示範囲を取得する
+        // カメラの表示範囲をワールド座標で取得する
         foreach (Vector3 corner in viewportCorners)
         {
             Ray ray = _mainCamera.ViewportPointToRay(corner);
@@ -55,7 +51,7 @@ public class PlayerBoundsLimiter : MonoBehaviour
             }
         }
 
-        // Colliderの半分の大きさだけ内側にする
+        // Colliderの半分の大きさだけ内側に余白を取る
         Bounds bounds = _collider.bounds;
 
         minX += bounds.extents.x;
@@ -63,35 +59,10 @@ public class PlayerBoundsLimiter : MonoBehaviour
         minY += bounds.extents.y;
         maxY -= bounds.extents.y;
 
-        Vector2 position = GetComponent<Rigidbody2D>().position;
+        // 画面範囲内に位置を収める
+        position.x = Mathf.Clamp(position.x, minX, maxX);
+        position.y = Mathf.Clamp(position.y, minY, maxY);
 
-        // スクロール速度を除いた画面上の移動速度
-        Vector2 screenVelocity = velocity - scrollVelocity;
-
-        // 左右の画面端で外側へ向かう速度を止める
-        if (position.x <= minX + BoundaryOffset &&
-            screenVelocity.x < 0f)
-        {
-            velocity.x = scrollVelocity.x;
-        }
-        else if (position.x >= maxX - BoundaryOffset &&
-                 screenVelocity.x > 0f)
-        {
-            velocity.x = scrollVelocity.x;
-        }
-
-        // 上下の画面端で外側へ向かう速度を止める
-        if (position.y <= minY + BoundaryOffset &&
-            velocity.y < 0f)
-        {
-            velocity.y = 0f;
-        }
-        else if (position.y >= maxY - BoundaryOffset &&
-                 velocity.y > 0f)
-        {
-            velocity.y = 0f;
-        }
-
-        return velocity;
+        return position;
     }
 }
