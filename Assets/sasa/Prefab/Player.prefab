@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6885553101468860061}
   - component: {fileID: 2305998137154411741}
+  - component: {fileID: 5569578626858266898}
   - component: {fileID: 2692964639013109810}
   - component: {fileID: 1863596048439975593}
   - component: {fileID: 2863765431189382825}
@@ -55,6 +56,19 @@ MonoBehaviour:
   _bulletPrefab: {fileID: 3603096053450335827, guid: 815e734a2f6745c4b87cd6c5ede9892c, type: 3}
   _shootPoint: {fileID: 6189145894292061415}
   _shotInterval: 0.3
+--- !u!114 &5569578626858266898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5060962998188323242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba9d62c67fa895a40a6bee9388638220, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerLife
+  _initialLives: 3
 --- !u!114 &2692964639013109810
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -240,7 +254,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1209111069824344204}
   - component: {fileID: 6342992709058502124}
+  - component: {fileID: 1902866452441548793}
   - component: {fileID: 172501265173191638}
+  - component: {fileID: 3207947016196187614}
   m_Layer: 3
   m_Name: PlayerLight
   m_TagString: Untagged
@@ -275,6 +291,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df4e258ca62deec439ae59f5fef2a1e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLightController
+--- !u!114 &1902866452441548793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6816581028473038920}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d4f1a1815dfae24488b99b8e452dec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightArea
+  _kind: 0
 --- !u!114 &172501265173191638
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -327,3 +356,39 @@ MonoBehaviour:
   - {x: 0.5, y: -0.5, z: 0}
   - {x: 0.5, y: 0.5, z: 0}
   - {x: -0.5, y: 0.5, z: 0}
+--- !u!58 &3207947016196187614
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6816581028473038920}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Radius: 0.5
