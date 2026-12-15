@@ -2,19 +2,19 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Player
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
+  - Enemy
+  - PlayerBullet
+  - EnemyBullet
+  - LightArea
   - 
   - 
   - 
@@ -41,6 +41,27 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background
+    uniqueID: 1386723121
+    locked: 0
+  - name: Terrain
+    uniqueID: 2093650817
+    locked: 0
+  - name: Enemy
+    uniqueID: 771359205
+    locked: 0
+  - name: Player
+    uniqueID: 3108872643
+    locked: 0
+  - name: Bullet
+    uniqueID: 1847262759
+    locked: 0
+  - name: Effect
+    uniqueID: 2958135369
+    locked: 0
+  - name: Marker
+    uniqueID: 4021746913
+    locked: 0
   m_RenderingLayers:
   - Default
   - Light Layer 1
@@ -50,27 +71,3 @@ TagManager:
   - Light Layer 5
   - Light Layer 6
   - Light Layer 7
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
