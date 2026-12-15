@@ -15,6 +15,7 @@ public class PlayerMover : MonoBehaviour
     [SerializeField] private float _moveSpeed = 5f;
     [SerializeField] private float _slowMoveSpeed = 2f;
 
+    /// <summary>必要なコンポーネントを取得する。</summary>
     void Start()
     {
         _input = new LumenInput();
@@ -28,45 +29,44 @@ public class PlayerMover : MonoBehaviour
     /// <summary>プレイヤーの移動入力を取得する。</summary>
     void Update()
     {
-        // 入力方向を取得して正規化する
         Vector2 moveInput = _input.Player.Move.ReadValue<Vector2>();
-        _moveDirection = moveInput.normalized;
 
-        // 低速移動ボタンが押されているか取得する
+        // 斜め移動が速くなりすぎないようにする
+        _moveDirection = Vector2.ClampMagnitude(moveInput, 1f);
+
         _isSlowMoving = _input.Player.Slow.IsPressed();
     }
 
-    /// <summary>入力とスクロールによる移動を実行する。</summary>
+    /// <summary>入力とスクロールによる速度を設定する。</summary>
     void FixedUpdate()
     {
-        // 低速移動か通常移動かを決定する
         float currentSpeed = _isSlowMoving
             ? _slowMoveSpeed
             : _moveSpeed;
 
-        // 入力による移動量を計算する
-        Vector2 inputMovement =
-            _moveDirection * currentSpeed * Time.fixedDeltaTime;
+        // 入力による移動速度
+        Vector2 inputVelocity = _moveDirection * currentSpeed;
 
-        // スクロールによる移動量を計算する
-        Vector2 scrollMovement = Vector2.zero;
+        // スクロールによる移動速度
+        Vector2 scrollVelocity = Vector2.zero;
 
         if (_scrollController != null && _scrollController.IsScrolling)
         {
-            scrollMovement =
-                Vector2.right * _scrollController.ScrollSpeed * Time.fixedDeltaTime;
+            scrollVelocity = Vector2.right * _scrollController.ScrollSpeed;
         }
 
-        // 入力移動とスクロール移動を合算する
-        Vector2 movement = inputMovement + scrollMovement;
+        // 入力速度とスクロール速度を合算する
+        Vector2 velocity = inputVelocity + scrollVelocity;
 
-        // 現在位置に移動量を加えて移動先を計算する
-        Vector2 targetPosition = _rigidbody2D.position + movement;
+        // 画面端から外へ向かう速度を制限する
+        velocity = _boundsLimiter.ClampVelocity(
+            velocity,
+            scrollVelocity
+        );
 
-        // 移動先が画面外にならないように制限する
-        targetPosition = _boundsLimiter.ClampPosition(targetPosition);
+        _rigidbody2D.linearVelocity = velocity;
 
-        // 制限後の位置へ移動する
-        _rigidbody2D.MovePosition(targetPosition);
+        // 敵などが参照するプレイヤーの位置を更新
+        PlayerLocator.Position = _rigidbody2D.position;
     }
 }
