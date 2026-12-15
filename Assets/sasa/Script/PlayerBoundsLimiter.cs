@@ -6,6 +6,8 @@ public class PlayerBoundsLimiter : MonoBehaviour
     private Camera _mainCamera;
     private BoxCollider2D _collider;
 
+    private const float BoundaryOffset = 0.01f;
+
     /// <summary>必要なコンポーネントを取得する。</summary>
     void Awake()
     {
@@ -13,16 +15,17 @@ public class PlayerBoundsLimiter : MonoBehaviour
         _collider = GetComponent<BoxCollider2D>();
     }
 
-    /// <summary>指定された移動先をカメラの表示範囲内に収める。</summary>
-    public Vector2 ClampPosition(Vector2 targetPosition)
+    /// <summary>画面外へ向かう速度を制限する。</summary>
+    public Vector2 ClampVelocity(
+        Vector2 velocity,
+        Vector2 scrollVelocity)
     {
-        // Playerが存在するZ座標に移動平面を設定する
+        // プレイヤーと同じZ座標の平面を用意する
         Plane playerPlane = new Plane(
             Vector3.forward,
             new Vector3(0f, 0f, transform.position.z)
         );
 
-        // 画面四隅のワールド座標を取得する
         Vector3[] viewportCorners =
         {
             new Vector3(0f, 0f, 0f),
@@ -36,12 +39,11 @@ public class PlayerBoundsLimiter : MonoBehaviour
         float minY = float.PositiveInfinity;
         float maxY = float.NegativeInfinity;
 
+        // カメラの表示範囲を取得する
         foreach (Vector3 corner in viewportCorners)
         {
-            // 画面の角からカメラ方向へRayを飛ばす
             Ray ray = _mainCamera.ViewportPointToRay(corner);
 
-            // RayとPlayerの移動平面との交点を取得する
             if (playerPlane.Raycast(ray, out float distance))
             {
                 Vector3 point = ray.GetPoint(distance);
@@ -53,7 +55,7 @@ public class PlayerBoundsLimiter : MonoBehaviour
             }
         }
 
-        // Colliderの半分の大きさを画面端からの余白にする
+        // Colliderの半分の大きさだけ内側にする
         Bounds bounds = _collider.bounds;
 
         minX += bounds.extents.x;
@@ -61,10 +63,35 @@ public class PlayerBoundsLimiter : MonoBehaviour
         minY += bounds.extents.y;
         maxY -= bounds.extents.y;
 
-        // 移動先が画面外にならないように制限する
-        targetPosition.x = Mathf.Clamp(targetPosition.x, minX, maxX);
-        targetPosition.y = Mathf.Clamp(targetPosition.y, minY, maxY);
+        Vector2 position = GetComponent<Rigidbody2D>().position;
 
-        return targetPosition;
+        // スクロール速度を除いた画面上の移動速度
+        Vector2 screenVelocity = velocity - scrollVelocity;
+
+        // 左右の画面端で外側へ向かう速度を止める
+        if (position.x <= minX + BoundaryOffset &&
+            screenVelocity.x < 0f)
+        {
+            velocity.x = scrollVelocity.x;
+        }
+        else if (position.x >= maxX - BoundaryOffset &&
+                 screenVelocity.x > 0f)
+        {
+            velocity.x = scrollVelocity.x;
+        }
+
+        // 上下の画面端で外側へ向かう速度を止める
+        if (position.y <= minY + BoundaryOffset &&
+            velocity.y < 0f)
+        {
+            velocity.y = 0f;
+        }
+        else if (position.y >= maxY - BoundaryOffset &&
+                 velocity.y > 0f)
+        {
+            velocity.y = 0f;
+        }
+
+        return velocity;
     }
 }
