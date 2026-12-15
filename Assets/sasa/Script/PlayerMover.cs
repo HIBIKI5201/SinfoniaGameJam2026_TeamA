@@ -6,6 +6,7 @@ public class PlayerMover : MonoBehaviour
     private LumenInput _input;
     private Rigidbody2D _rigidbody2D;
     private ScrollController _scrollController;
+    private PlayerBoundsLimiter _boundsLimiter;
 
     // Updateで取得した入力を保持する
     private Vector2 _moveDirection;
@@ -21,13 +22,13 @@ public class PlayerMover : MonoBehaviour
 
         _rigidbody2D = GetComponent<Rigidbody2D>();
         _scrollController = FindFirstObjectByType<ScrollController>();
+        _boundsLimiter = GetComponent<PlayerBoundsLimiter>();
     }
 
     /// <summary>プレイヤーの移動入力を取得する。</summary>
     void Update()
     {
         // 入力方向を取得して正規化する
-        // 正規化することで斜め移動が速くなるのを防ぐ
         Vector2 moveInput = _input.Player.Move.ReadValue<Vector2>();
         _moveDirection = moveInput.normalized;
 
@@ -59,7 +60,13 @@ public class PlayerMover : MonoBehaviour
         // 入力移動とスクロール移動を合算する
         Vector2 movement = inputMovement + scrollMovement;
 
-        // Rigidbody2Dを使って移動する
-        _rigidbody2D.MovePosition(_rigidbody2D.position + movement);
+        // 現在位置に移動量を加えて移動先を計算する
+        Vector2 targetPosition = _rigidbody2D.position + movement;
+
+        // 移動先が画面外にならないように制限する
+        targetPosition = _boundsLimiter.ClampPosition(targetPosition);
+
+        // 制限後の位置へ移動する
+        _rigidbody2D.MovePosition(targetPosition);
     }
 }
