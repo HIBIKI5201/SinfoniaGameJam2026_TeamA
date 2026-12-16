@@ -45,6 +45,16 @@
                                          "interactions":  "",
                                          "initialStateCheck":  false,
                                          "priority":  0
+                                     },
+                                     {
+                                         "name":  "Light",
+                                         "type":  "Button",
+                                         "id":  "3a6f2c1e-8d4b-4f7a-9c2e-5b1d0e7f4a21",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false,
+                                         "priority":  0
                                      }
                                  ],
                      "bindings":  [
@@ -188,6 +198,28 @@
                                           "processors":  "",
                                           "groups":  "",
                                           "action":  "Pause",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "7e2d9b4a-1c3f-4e8b-a5d6-2f9c8b1e3d47",
+                                          "path":  "\u003cKeyboard\u003e/f",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Light",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "c4a81f3d-6e2b-4d9c-8f1a-9b3e7d5c2a68",
+                                          "path":  "\u003cGamepad\u003e/buttonWest",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Light",
                                           "isComposite":  false,
                                           "isPartOfComposite":  false
                                       }

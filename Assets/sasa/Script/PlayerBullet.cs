@@ -11,11 +11,19 @@ public class PlayerBullet : MonoBehaviour
     // 提灯やサーチライトの光（LightArea）に触れてもダメージを与えないように、敵の体だけに絞る
     [SerializeField] private LayerMask _hitLayers = 1 << 6;
 
+    // 弾が飛べる距離。これだけ飛んだら消える。0 なら画面の外に出るまで飛ぶ
+    // 画面の端から撃つだけでは奥の敵に届かないようにして、近づく理由を作るためのもの（企画書の講評より）
+    // 画面の横幅は約 17.8 なので、半分くらい（8〜9）が目安
+    [SerializeField] private float _maxDistance = 0f;
+
     // 弾の本体の当たり判定。子の BulletLight の Collider2D と区別するために使う
     private Collider2D _bodyCollider;
 
     // 撃った時の自機の位置。近距離ボーナスの距離はここから測る
     private Vector2 _shotFrom;
+
+    // 弾が生まれた位置。飛んだ距離はここから測る
+    private Vector2 _spawnPosition;
 
     // もう当たったか（同じフレームに 2 体へ当たっても 1 体にだけダメージを与えるように）
     private bool _hasHit;
@@ -29,6 +37,8 @@ public class PlayerBullet : MonoBehaviour
 
         // 生成された瞬間の自機の位置を覚えておく
         _shotFrom = PlayerLocator.Position;
+
+        _spawnPosition = transform.position;
     }
 
     /// <summary>
@@ -38,6 +48,14 @@ public class PlayerBullet : MonoBehaviour
     {
         // 弾を右方向へ移動させる
         transform.Translate(Vector3.right * _speed * Time.deltaTime);
+
+        // 決めた距離を飛んだら消える
+        if (_maxDistance > 0f &&
+            Vector2.Distance(_spawnPosition, transform.position) >= _maxDistance)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
         // 弾のワールド座標をビューポート座標に変換する
         // ビューポート座標は画面左下が(0, 0)、右上が(1, 1)
