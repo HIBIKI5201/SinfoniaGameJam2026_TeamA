@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7400000006}
   - component: {fileID: 7400000007}
   - component: {fileID: 7400000008}
+  - component: {fileID: 7400000009}
   m_Layer: 6
   m_Name: Boss
   m_TagString: Untagged
@@ -180,7 +181,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 2.3958333, y: 2.1354165}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -201,6 +202,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
   _maxHp: 1200
+  _darkPhaseHp: 200
   _lanterns:
   - {fileID: 7400000113}
   - {fileID: 7400000123}
@@ -211,6 +213,41 @@ MonoBehaviour:
   _maxBonusRange: 10
   _maxMultiplier: 2
   _destroyDelay: 0.5
+--- !u!114 &7400000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3d9a52e8f14b7c9a41b2c0d3e5f708, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSearchlightPhase
+  _pattern: 1
+  _slowSpeed: 1
+  _fastSpeed: 1.8
+  _fastAtOrBelow: 4
+  _blinkAtOrBelow: 2
+  _speedVariation: 0.8
+  _speedChangeRate: 0.3
+  _alignBeams: 1
+  _fanCenterAngle: 120
+  _beamSpacing: 30
+  _beamAngle: 30
+  _beamLength: 10
+  _swingAngle: 50
+  _orbitEmptySlots: 2
+  _orbitSpeed: 40
+  _orbitRadiusMin: 4.5
+  _orbitRadiusMax: 11
+  _orbitRadiusPeriod: 6
+  _orbitLightRadiusMin: 1
+  _orbitLightRadiusMax: 3
+  _orbitLightSharpness: 0.85
+  _orbitFitToScreen: 1
+  _orbitScreenMargin: 1
 --- !u!1 &7400000110
 GameObject:
   m_ObjectHideFlags: 0
@@ -222,7 +259,10 @@ GameObject:
   - component: {fileID: 7400000111}
   - component: {fileID: 7400000112}
   - component: {fileID: 7400000113}
-  m_Layer: 6
+  - component: {fileID: 7400000114}
+  - component: {fileID: 7400000115}
+  - component: {fileID: 7400000116}
+  m_Layer: 9
   m_Name: Lantern1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -238,7 +278,7 @@ Transform:
   m_GameObject: {fileID: 7400000110}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.0, y: 0.8, z: 0}
+  m_LocalPosition: {x: -1, y: 0.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -282,10 +322,10 @@ MonoBehaviour:
   m_LocalBounds:
     m_Center: {x: 0, y: -0.00000011920929, z: 0}
     m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
-  m_PointLightInnerAngle: 360
-  m_PointLightOuterAngle: 360
-  m_PointLightInnerRadius: 0.3
-  m_PointLightOuterRadius: 2.5
+  m_PointLightInnerAngle: 20
+  m_PointLightOuterAngle: 35
+  m_PointLightInnerRadius: 1
+  m_PointLightOuterRadius: 10
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
   m_ShapeLightParametricRadius: 1
@@ -308,6 +348,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossLantern
+  _blinkOnTime: 0.5
+  _blinkOffTime: 0.2
+--- !u!60 &7400000114
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000110}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: 0, y: 0}
+      - {x: -1, y: 3.2}
+      - {x: 1, y: 3.2}
+  m_UseDelaunayMesh: 0
+--- !u!114 &7400000115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d4f1a1815dfae24488b99b8e452dec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightArea
+  _kind: 3
+--- !u!114 &7400000116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b2e8f41c7d94a6e8f30a1b9c2d4e6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSearchlight
+  _centerAngle: 90
+  _swingAngle: 45
+  _swingPeriod: 6
+  _phaseOffset: 0
+  _wobbleAngle: 4
+  _wobbleSpeed: 0.6
+  _arcSegments: 8
 --- !u!1 &7400000120
 GameObject:
   m_ObjectHideFlags: 0
@@ -319,7 +443,10 @@ GameObject:
   - component: {fileID: 7400000121}
   - component: {fileID: 7400000122}
   - component: {fileID: 7400000123}
-  m_Layer: 6
+  - component: {fileID: 7400000124}
+  - component: {fileID: 7400000125}
+  - component: {fileID: 7400000126}
+  m_Layer: 9
   m_Name: Lantern2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -379,10 +506,10 @@ MonoBehaviour:
   m_LocalBounds:
     m_Center: {x: 0, y: -0.00000011920929, z: 0}
     m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
-  m_PointLightInnerAngle: 360
-  m_PointLightOuterAngle: 360
-  m_PointLightInnerRadius: 0.3
-  m_PointLightOuterRadius: 2.5
+  m_PointLightInnerAngle: 20
+  m_PointLightOuterAngle: 35
+  m_PointLightInnerRadius: 1
+  m_PointLightOuterRadius: 10
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
   m_ShapeLightParametricRadius: 1
@@ -405,6 +532,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossLantern
+  _blinkOnTime: 0.5
+  _blinkOffTime: 0.2
+--- !u!60 &7400000124
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000120}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: 0, y: 0}
+      - {x: -1, y: 3.2}
+      - {x: 1, y: 3.2}
+  m_UseDelaunayMesh: 0
+--- !u!114 &7400000125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d4f1a1815dfae24488b99b8e452dec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightArea
+  _kind: 3
+--- !u!114 &7400000126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b2e8f41c7d94a6e8f30a1b9c2d4e6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSearchlight
+  _centerAngle: 90
+  _swingAngle: 45
+  _swingPeriod: 6
+  _phaseOffset: 0.17
+  _wobbleAngle: 4
+  _wobbleSpeed: 0.6
+  _arcSegments: 8
 --- !u!1 &7400000130
 GameObject:
   m_ObjectHideFlags: 0
@@ -416,7 +627,10 @@ GameObject:
   - component: {fileID: 7400000131}
   - component: {fileID: 7400000132}
   - component: {fileID: 7400000133}
-  m_Layer: 6
+  - component: {fileID: 7400000134}
+  - component: {fileID: 7400000135}
+  - component: {fileID: 7400000136}
+  m_Layer: 9
   m_Name: Lantern3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -476,10 +690,10 @@ MonoBehaviour:
   m_LocalBounds:
     m_Center: {x: 0, y: -0.00000011920929, z: 0}
     m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
-  m_PointLightInnerAngle: 360
-  m_PointLightOuterAngle: 360
-  m_PointLightInnerRadius: 0.3
-  m_PointLightOuterRadius: 2.5
+  m_PointLightInnerAngle: 20
+  m_PointLightOuterAngle: 35
+  m_PointLightInnerRadius: 1
+  m_PointLightOuterRadius: 10
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
   m_ShapeLightParametricRadius: 1
@@ -502,6 +716,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossLantern
+  _blinkOnTime: 0.5
+  _blinkOffTime: 0.2
+--- !u!60 &7400000134
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000130}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: 0, y: 0}
+      - {x: -1, y: 3.2}
+      - {x: 1, y: 3.2}
+  m_UseDelaunayMesh: 0
+--- !u!114 &7400000135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d4f1a1815dfae24488b99b8e452dec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightArea
+  _kind: 3
+--- !u!114 &7400000136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b2e8f41c7d94a6e8f30a1b9c2d4e6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSearchlight
+  _centerAngle: 90
+  _swingAngle: 45
+  _swingPeriod: 6
+  _phaseOffset: 0.33
+  _wobbleAngle: 4
+  _wobbleSpeed: 0.6
+  _arcSegments: 8
 --- !u!1 &7400000140
 GameObject:
   m_ObjectHideFlags: 0
@@ -513,7 +811,10 @@ GameObject:
   - component: {fileID: 7400000141}
   - component: {fileID: 7400000142}
   - component: {fileID: 7400000143}
-  m_Layer: 6
+  - component: {fileID: 7400000144}
+  - component: {fileID: 7400000145}
+  - component: {fileID: 7400000146}
+  m_Layer: 9
   m_Name: Lantern4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -573,10 +874,10 @@ MonoBehaviour:
   m_LocalBounds:
     m_Center: {x: 0, y: -0.00000011920929, z: 0}
     m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
-  m_PointLightInnerAngle: 360
-  m_PointLightOuterAngle: 360
-  m_PointLightInnerRadius: 0.3
-  m_PointLightOuterRadius: 2.5
+  m_PointLightInnerAngle: 20
+  m_PointLightOuterAngle: 35
+  m_PointLightInnerRadius: 1
+  m_PointLightOuterRadius: 10
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
   m_ShapeLightParametricRadius: 1
@@ -599,6 +900,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossLantern
+  _blinkOnTime: 0.5
+  _blinkOffTime: 0.2
+--- !u!60 &7400000144
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000140}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: 0, y: 0}
+      - {x: -1, y: 3.2}
+      - {x: 1, y: 3.2}
+  m_UseDelaunayMesh: 0
+--- !u!114 &7400000145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d4f1a1815dfae24488b99b8e452dec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightArea
+  _kind: 3
+--- !u!114 &7400000146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b2e8f41c7d94a6e8f30a1b9c2d4e6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSearchlight
+  _centerAngle: 90
+  _swingAngle: 45
+  _swingPeriod: 6
+  _phaseOffset: 0.5
+  _wobbleAngle: 4
+  _wobbleSpeed: 0.6
+  _arcSegments: 8
 --- !u!1 &7400000150
 GameObject:
   m_ObjectHideFlags: 0
@@ -610,7 +995,10 @@ GameObject:
   - component: {fileID: 7400000151}
   - component: {fileID: 7400000152}
   - component: {fileID: 7400000153}
-  m_Layer: 6
+  - component: {fileID: 7400000154}
+  - component: {fileID: 7400000155}
+  - component: {fileID: 7400000156}
+  m_Layer: 9
   m_Name: Lantern5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -670,10 +1058,10 @@ MonoBehaviour:
   m_LocalBounds:
     m_Center: {x: 0, y: -0.00000011920929, z: 0}
     m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
-  m_PointLightInnerAngle: 360
-  m_PointLightOuterAngle: 360
-  m_PointLightInnerRadius: 0.3
-  m_PointLightOuterRadius: 2.5
+  m_PointLightInnerAngle: 20
+  m_PointLightOuterAngle: 35
+  m_PointLightInnerRadius: 1
+  m_PointLightOuterRadius: 10
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
   m_ShapeLightParametricRadius: 1
@@ -696,6 +1084,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossLantern
+  _blinkOnTime: 0.5
+  _blinkOffTime: 0.2
+--- !u!60 &7400000154
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000150}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: 0, y: 0}
+      - {x: -1, y: 3.2}
+      - {x: 1, y: 3.2}
+  m_UseDelaunayMesh: 0
+--- !u!114 &7400000155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d4f1a1815dfae24488b99b8e452dec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightArea
+  _kind: 3
+--- !u!114 &7400000156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b2e8f41c7d94a6e8f30a1b9c2d4e6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSearchlight
+  _centerAngle: 90
+  _swingAngle: 45
+  _swingPeriod: 6
+  _phaseOffset: 0.67
+  _wobbleAngle: 4
+  _wobbleSpeed: 0.6
+  _arcSegments: 8
 --- !u!1 &7400000160
 GameObject:
   m_ObjectHideFlags: 0
@@ -707,7 +1179,10 @@ GameObject:
   - component: {fileID: 7400000161}
   - component: {fileID: 7400000162}
   - component: {fileID: 7400000163}
-  m_Layer: 6
+  - component: {fileID: 7400000164}
+  - component: {fileID: 7400000165}
+  - component: {fileID: 7400000166}
+  m_Layer: 9
   m_Name: Lantern6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -723,7 +1198,7 @@ Transform:
   m_GameObject: {fileID: 7400000160}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.0, y: 0.8, z: 0}
+  m_LocalPosition: {x: 1, y: 0.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -767,10 +1242,10 @@ MonoBehaviour:
   m_LocalBounds:
     m_Center: {x: 0, y: -0.00000011920929, z: 0}
     m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
-  m_PointLightInnerAngle: 360
-  m_PointLightOuterAngle: 360
-  m_PointLightInnerRadius: 0.3
-  m_PointLightOuterRadius: 2.5
+  m_PointLightInnerAngle: 20
+  m_PointLightOuterAngle: 35
+  m_PointLightInnerRadius: 1
+  m_PointLightOuterRadius: 10
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
   m_ShapeLightParametricRadius: 1
@@ -793,3 +1268,87 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossLantern
+  _blinkOnTime: 0.5
+  _blinkOffTime: 0.2
+--- !u!60 &7400000164
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000160}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: 0, y: 0}
+      - {x: -1, y: 3.2}
+      - {x: 1, y: 3.2}
+  m_UseDelaunayMesh: 0
+--- !u!114 &7400000165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d4f1a1815dfae24488b99b8e452dec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightArea
+  _kind: 3
+--- !u!114 &7400000166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b2e8f41c7d94a6e8f30a1b9c2d4e6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSearchlight
+  _centerAngle: 90
+  _swingAngle: 45
+  _swingPeriod: 6
+  _phaseOffset: 0.83
+  _wobbleAngle: 4
+  _wobbleSpeed: 0.6
+  _arcSegments: 8
