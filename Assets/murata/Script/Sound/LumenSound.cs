@@ -1,0 +1,110 @@
+using SymphonyFramework.SonorityModule;
+using UnityEngine;
+
+// どのスクリプトからも同じやり方で BGM と効果音を鳴らす入口。
+// 使い方：
+//   LumenSound.PlaySe(SeType.Shot);              // 効果音を鳴らす
+//   LumenSound.PlayBgm(BgmType.Stage);           // BGM を切り替える（同じ曲なら何もしない）
+//   LumenSound.SetVolume(VolumeGroup.BGM, 0.5f); // 音量を 0〜1 で変える（音量設定画面から呼ぶ）
+// 音のファイルは Resources の SoundLibrary に入れる。鳴らすのは Symphony Framework の Sonority。
+public static class LumenSound
+{
+    // Resources から読み込むときの名前
+    private const string LibraryPath = "SoundLibrary";
+
+    // 読み込んだ対応表。最初に使ったときに 1 回だけ読む
+    private static SoundLibrary _library;
+
+    // 読み込みを試したか（見つからないときに、毎回探して警告を出し続けないように）
+    private static bool _triedLoad;
+
+    // 今流している BGM（同じ曲をもう一度頼まれたら、最初から流し直さない）
+    private static BgmType? _currentBgm;
+
+    /// <summary>
+    /// 効果音を 1 回鳴らす。重なってもよい。音が入っていなければ何もしない。
+    /// </summary>
+    public static void PlaySe(SeType type)
+    {
+        SoundLibrary library = GetLibrary();
+        if (library == null) return;
+
+        if (!library.TryGetSe(type, out SoundLibrary.SeEntry entry))
+        {
+            Debug.LogWarning($"効果音 {type} の音が SoundLibrary に入っていません");
+            return;
+        }
+
+        if (!Sonority.TryGetSource(nameof(VolumeGroup.SE), out AudioSource source)) return;
+        source.PlayOneShot(entry.Clip, entry.Volume);
+    }
+
+    /// <summary>
+    /// BGM を切り替える。今と同じ曲なら流し直さない。音が入っていなければ BGM を止める。
+    /// </summary>
+    public static void PlayBgm(BgmType type)
+    {
+        if (!Sonority.TryGetSource(nameof(VolumeGroup.BGM), out AudioSource source)) return;
+        if (_currentBgm == type && source.isPlaying) return;
+
+        SoundLibrary library = GetLibrary();
+        if (library == null || !library.TryGetBgm(type, out SoundLibrary.BgmEntry entry))
+        {
+            Debug.LogWarning($"BGM {type} の音が SoundLibrary に入っていません");
+            StopBgm();
+            return;
+        }
+
+        source.clip = entry.Clip;
+        source.volume = entry.Volume;
+        source.loop = true;
+        source.Play();
+        _currentBgm = type;
+    }
+
+    /// <summary>
+    /// BGM を止める。
+    /// </summary>
+    public static void StopBgm()
+    {
+        _currentBgm = null;
+        if (Sonority.TryGetSource(nameof(VolumeGroup.BGM), out AudioSource source))
+        {
+            source.Stop();
+        }
+    }
+
+    /// <summary>
+    /// 音量を 0〜1 で変える。AudioMixer の公開パラメーターへ書き込まれる。
+    /// </summary>
+    public static void SetVolume(VolumeGroup group, float volume)
+    {
+        Sonority.SetVolume(group.ToString(), Mathf.Clamp01(volume));
+    }
+
+    /// <summary>
+    /// SoundLibrary を Resources から読み込んで返す。なければ 1 回だけ警告して null。
+    /// </summary>
+    private static SoundLibrary GetLibrary()
+    {
+        if (_library == null && !_triedLoad)
+        {
+            _triedLoad = true;
+            _library = Resources.Load<SoundLibrary>(LibraryPath);
+            if (_library == null)
+            {
+                Debug.LogWarning("SoundLibrary が見つかりません。Assets/murata/Resources に「SoundLibrary」という名前で作ってください");
+            }
+        }
+        return _library;
+    }
+
+    // Play を押すたびにドメインが読み直されない設定なので、前の再生の状態を消しておく
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetOnPlay()
+    {
+        _library = null;
+        _triedLoad = false;
+        _currentBgm = null;
+    }
+}
