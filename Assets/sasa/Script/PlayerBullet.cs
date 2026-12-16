@@ -74,6 +74,7 @@ public class PlayerBullet : MonoBehaviour
 
         _hasHit = true;
         target.TakeDamage(_damage, _shotFrom);
+        LumenSound.PlaySe(SeType.Hit);
         Destroy(gameObject);
     }
 }
