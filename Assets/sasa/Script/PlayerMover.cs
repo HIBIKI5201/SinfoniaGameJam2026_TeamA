@@ -87,6 +87,7 @@ public class PlayerMover : MonoBehaviour
             _shootPoint.position,
             Quaternion.identity
         );
+        LumenSound.PlaySe(SeType.Shot);
     }
 
     /// <summary>画面内に自機を収め、位置情報を更新する。</summary>

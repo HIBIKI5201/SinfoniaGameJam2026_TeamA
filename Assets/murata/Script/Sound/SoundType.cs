@@ -34,6 +34,8 @@ public enum SeType
     UiMove,
     UiDecide,
     UiCancel,
+    // 自機（あとから追加）
+    StealthKill,
 }
 
 // 音量を変えられる場所。AudioMixer のグループ名と同じ名前にしてある。
