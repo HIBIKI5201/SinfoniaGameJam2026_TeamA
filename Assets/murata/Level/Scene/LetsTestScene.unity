@@ -402,12 +402,12 @@ MonoBehaviour:
   _suspiciousColor: {r: 1, g: 0.82, b: 0.25, a: 1}
   _alertedColor: {r: 1, g: 0.3, b: 0.37, a: 1}
   _angerColors:
-  - {r: 1, g: 0.82, b: 0.25, a: 1}
+  - {r: 1, g: 0.82, b: 0.25, a: 0}
   - {r: 1, g: 0.69, b: 0.24, a: 1}
   - {r: 1, g: 0.54, b: 0.24, a: 1}
   - {r: 1, g: 0.42, b: 0.27, a: 1}
   - {r: 1, g: 0.3, b: 0.37, a: 1}
-  _edgeWidth: 0.18
+  _edgeWidth: 0.1
   _edgeFalloff: 1.8
   _normalIntensity: 0.3
   _warningIntensity: 0.45
@@ -637,6 +637,55 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &921008434
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 921008436}
+  - component: {fileID: 921008435}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &921008435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921008434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8459ec700784070a0e4e0066a0fb065, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossBattleStarter
+  _startDistance: 300
+  _scroll: {fileID: 69618787}
+  _bossPrefab: {fileID: 7400000005, guid: 2adcf2157be44ff2af617dfaa374fad9, type: 3}
+  _bossStopOffsetX: 4.5
+  _bossSpawnMargin: 5
+--- !u!4 &921008436
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921008434}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 9.39479, y: 1.99345, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1358040206
 GameObject:
   m_ObjectHideFlags: 0
@@ -2391,3 +2440,4 @@ SceneRoots:
   - {fileID: 7100000002}
   - {fileID: 7100000013}
   - {fileID: 503463718}
+  - {fileID: 921008436}
