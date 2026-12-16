@@ -149,10 +149,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HudController
   _scoreManager: {fileID: 108388193}
-  _stageTimer: {fileID: 1337379527}
+  _bossTimeScore: {fileID: 226281490}
   _scoreText: {fileID: 2102308284}
   _comboMultiplierText: {fileID: 857647180}
   _timeText: {fileID: 906441104}
+  _timeRoot: {fileID: 0}
   _lifeIcons:
   - {fileID: 1212431817}
   - {fileID: 1179471140}
@@ -216,6 +217,54 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 942.1503, y: 550.62836, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &226281489
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 226281491}
+  - component: {fileID: 226281490}
+  m_Layer: 0
+  m_Name: BossTimeScore
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &226281490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226281489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a0e042e7eec09b488066bcb5a218c97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossTimeScore
+  _referenceSeconds: 90
+  _referenceScore: 1000
+  _scorePerSecond: 20
+  _minimumScore: 0
+--- !u!4 &226281491
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226281489}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 960, y: 980, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -684,6 +733,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameFlowController
   _scoreManager: {fileID: 108388193}
   _stageTimer: {fileID: 1337379527}
+  _bossTimeScore: {fileID: 226281490}
+  _stageSceneName: 
   _resultSceneName: TestResultScene
   _resultDelaySeconds: 1.5
   _behavioursToDisableOnEnd: []
@@ -1362,3 +1413,4 @@ SceneRoots:
   - {fileID: 565470892}
   - {fileID: 965114835}
   - {fileID: 1337379528}
+  - {fileID: 226281491}

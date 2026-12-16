@@ -3,27 +3,31 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// プレイ中の残機・スコア・連続キル倍率・経過時間を表示する。
-/// 残機・スコア・倍率はイベントで受け取り、時間は表示が変わる百分の一秒だけ更新する。
+/// プレイ中の残機・合計スコア・連続キル倍率を表示し、
+/// ボス戦タイムはボス戦が始まったときに表示する。
+/// 残機・合計スコア・倍率はイベントで受け取り、
+/// ボス戦タイムは表示が変わる百分の一秒だけ更新する。
 /// </summary>
 public class HudController : MonoBehaviour
 {
     private const float HiddenComboMultiplier = 1f;
 
     [SerializeField] private ScoreManager _scoreManager;
-    [SerializeField] private StageTimer _stageTimer;
+    [SerializeField] private BossTimeScore _bossTimeScore;
     [SerializeField] private TMP_Text _scoreText;
     [SerializeField] private TMP_Text _comboMultiplierText;
     [SerializeField] private TMP_Text _timeText;
+    [SerializeField] private GameObject _timeRoot;
     [SerializeField] private Image[] _lifeIcons;
     [SerializeField] private int _initialLives = 3;
 
     private int _currentLives;
     private int _lastDisplayedCentiseconds = -1;
+    private bool _isBossTimeVisible;
 
     private void Awake()
     {
-        if (_scoreManager == null || _stageTimer == null || _scoreText == null ||
+        if (_scoreManager == null || _bossTimeScore == null || _scoreText == null ||
             _comboMultiplierText == null || _timeText == null ||
             _lifeIcons == null || _lifeIcons.Length == 0)
         {
@@ -38,6 +42,22 @@ public class HudController : MonoBehaviour
         }
 
         _currentLives = Mathf.Clamp(_initialLives, 0, _lifeIcons.Length);
+
+        if (_timeRoot != null &&
+            (_timeRoot == gameObject || transform.IsChildOf(_timeRoot.transform)))
+        {
+            // HUD自身を隠すとボス戦開始イベントを受け取れなくなるため、指定を無効にする。
+            Debug.LogError("Time RootにはHudController自身やその親を指定しないでください。", this);
+            _timeRoot = null;
+        }
+
+        if (_timeText.gameObject == gameObject)
+        {
+            Debug.LogError("Time TextはHudControllerとは別のオブジェクトに付けてください。", this);
+        }
+
+        // 道中はタイムを隠し、すでにボス戦が始まっている場合だけ表示する。
+        SetBossTimeVisible(_bossTimeScore.HasStarted);
     }
 
     private void OnEnable()
@@ -50,6 +70,13 @@ public class HudController : MonoBehaviour
 
         GameEvents.OnPlayerHit += OnPlayerHit;
         GameEvents.OnPlayerDied += OnPlayerDied;
+        GameEvents.OnBossStarted += OnBossStarted;
+
+        // HUDがボス戦の途中で有効化された場合も、タイムを表示する。
+        if (_bossTimeScore != null && _bossTimeScore.HasStarted)
+        {
+            SetBossTimeVisible(true);
+        }
     }
 
     private void Start()
@@ -58,12 +85,15 @@ public class HudController : MonoBehaviour
         RefreshScore(_scoreManager.Score);
         RefreshComboMultiplier(_scoreManager.ComboMultiplier);
         RefreshLives();
-        RefreshTime();
+        SetBossTimeVisible(_bossTimeScore.HasStarted);
     }
 
     private void Update()
     {
-        RefreshTime();
+        if (_isBossTimeVisible)
+        {
+            RefreshTime();
+        }
     }
 
     private void OnDisable()
@@ -76,6 +106,7 @@ public class HudController : MonoBehaviour
 
         GameEvents.OnPlayerHit -= OnPlayerHit;
         GameEvents.OnPlayerDied -= OnPlayerDied;
+        GameEvents.OnBossStarted -= OnBossStarted;
     }
 
     private void OnPlayerHit()
@@ -91,9 +122,17 @@ public class HudController : MonoBehaviour
         RefreshLives();
     }
 
-    private void RefreshScore(int score)
+    private void OnBossStarted()
     {
-        _scoreText.text = "Score: " + score.ToString();
+        // ボス戦が始まった瞬間に、00:00.00からタイムを表示する。
+        SetBossTimeVisible(true);
+    }
+
+    private void RefreshScore(int totalScore)
+    {
+        // ScoreManagerから受け取る値は、敵撃破分とボスのタイムボーナスを
+        // 合わせた現在の合計スコアである。
+        _scoreText.text = totalScore.ToString();
     }
 
     private void RefreshComboMultiplier(float multiplier)
@@ -107,9 +146,31 @@ public class HudController : MonoBehaviour
         }
     }
 
+    private void SetBossTimeVisible(bool isVisible)
+    {
+        _isBossTimeVisible = isVisible;
+
+        // 見出しと数字をまとめた親が指定されていれば、まとめて表示・非表示にする。
+        if (_timeRoot != null)
+        {
+            _timeRoot.SetActive(isVisible);
+        }
+
+        if (_timeText.gameObject != gameObject)
+        {
+            _timeText.gameObject.SetActive(isVisible);
+        }
+
+        if (isVisible)
+        {
+            _lastDisplayedCentiseconds = -1;
+            RefreshTime();
+        }
+    }
+
     private void RefreshTime()
     {
-        int elapsedCentiseconds = Mathf.FloorToInt(_stageTimer.ElapsedSeconds * 100f);
+        int elapsedCentiseconds = Mathf.FloorToInt(_bossTimeScore.ElapsedSeconds * 100f);
 
         // 表示される百分の一秒が変わったときだけTextMeshProを書き換える。
         if (elapsedCentiseconds == _lastDisplayedCentiseconds)

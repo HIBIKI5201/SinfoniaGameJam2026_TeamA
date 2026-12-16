@@ -20,6 +20,9 @@ public class BossTimeScore : MonoBehaviour
     private bool _isTiming;
     private bool _isPaused;
 
+    /// <summary>ボス戦が始まっているかどうか。HUDがタイム表示を出す判断に使う。</summary>
+    public bool HasStarted => _hasStarted;
+
     /// <summary>ボス戦のタイムが記録されているかどうか。</summary>
     public bool HasRecordedTime => _hasRecordedTime;
 
