@@ -36,6 +36,8 @@ public enum SeType
     UiCancel,
     // 自機（あとから追加）
     StealthKill,
+    // ボス（あとから追加）
+    BossShot,
 }
 
 // 音量を変えられる場所。AudioMixer のグループ名と同じ名前にしてある。

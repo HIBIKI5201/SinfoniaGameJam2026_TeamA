@@ -1,10 +1,13 @@
 using UnityEngine;
 
 // 自機の被弾・ゲームオーバー・クリアの効果音を鳴らす。シーンに置く必要はない（ゲーム開始時に自動で動き出す）。
-// 被弾とゲームオーバーは笹くんの PlayerLife が出すイベント、クリアはボスを倒したイベントで鳴る。
+// 被弾とゲームオーバーは笹くんの PlayerLife が出すイベント、クリアはボスを倒したイベントで鳴る（撃破の音のあとに少し遅れて）。
 // 最後の 1 機がやられたときは、被弾の音とゲームオーバーの音が続けて鳴る。
 public static class PlayerResultSound
 {
+    // ボスを倒してからクリアの音を鳴らすまでの秒数（ボス撃破の音と重ならないように）
+    private const float ClearDelaySeconds = 1.2f;
+
     /// <summary>
     /// ゲーム開始時に、被弾・ゲームオーバー・ボス撃破のイベントを受け取れるようにする。
     /// </summary>
@@ -37,10 +40,14 @@ public static class PlayerResultSound
     }
 
     /// <summary>
-    /// ボスを倒したら、クリアの音を鳴らす。
+    /// ボスを倒したら、撃破の音と重ならないように少し待ってから、クリアの音を鳴らす。
     /// </summary>
-    private static void HandleBossDefeated()
+    private static async void HandleBossDefeated()
     {
+        await Awaitable.WaitForSecondsAsync(ClearDelaySeconds);
+
+        // 待っている間にプレイを止めたときは鳴らさない
+        if (!Application.isPlaying) return;
         LumenSound.PlaySe(SeType.Clear);
     }
 }
