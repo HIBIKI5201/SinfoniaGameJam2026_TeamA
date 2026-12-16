@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -51,6 +52,7 @@ public class EnemyAwearness : MonoBehaviour
 
         SetState(stateNext);
     }
+    
     // 敵の気づき具合（通常・？・！）を持つ。敵のプレハブに付ける
 
     /// <summary>
@@ -67,7 +69,12 @@ public class EnemyAwearness : MonoBehaviour
         GameEvents.RaiseAwarenessChanged(newState);
         // どの敵がどの状態かを置いておく（ライトの縁の弧が読む）
         EnemyAwarenessBoard.SetState(transform, newState);
+        OnStateChange?.Invoke(newState);
     }
 
-    
+    public void SetPlayerInSight(bool inSight)
+    {
+        _isPlayerInSight = inSight;
+    }
+
 }
