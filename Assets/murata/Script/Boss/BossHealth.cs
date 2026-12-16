@@ -41,6 +41,9 @@ public class BossHealth : MonoBehaviour, IDamageable
     // 提灯の数（ふつうは 6）
     public int LanternCount => _lanterns.Length;
 
+    // 提灯（0 番から順に消える）。BossSearchlightPhase が速さや点滅を変えるのに使う
+    public System.Collections.Generic.IReadOnlyList<BossLantern> Lanterns => _lanterns;
+
     // もう倒れたか
     public bool IsDefeated { get; private set; }
 
