@@ -666,7 +666,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8459ec700784070a0e4e0066a0fb065, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossBattleStarter
-  _startDistance: 300
+  _startDistance: 10
   _scroll: {fileID: 69618787}
   _bossPrefab: {fileID: 7400000005, guid: 2adcf2157be44ff2af617dfaa374fad9, type: 3}
   _bossStopOffsetX: 4.5
