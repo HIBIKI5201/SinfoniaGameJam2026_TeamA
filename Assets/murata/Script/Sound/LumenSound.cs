@@ -24,6 +24,10 @@ public static class LumenSound
     // 今流している BGM の曲（同じ曲をもう一度頼まれたら、最初から流し直さない）
     private static AudioClip _currentClip;
 
+    // 効果音ごとの、最後に鳴らした時刻（短い間に同じ音を何度も鳴らさないため）
+    private static readonly System.Collections.Generic.Dictionary<SeType, float> _lastSeTimes =
+        new System.Collections.Generic.Dictionary<SeType, float>();
+
     /// <summary>
     /// 効果音を 1 回鳴らす。重なってもよい。音が入っていなければ何もしない。
     /// </summary>
@@ -40,6 +44,18 @@ public static class LumenSound
 
         if (!Sonority.TryGetSource(nameof(VolumeGroup.SE), out AudioSource source)) return;
         source.PlayOneShot(entry.Clip, entry.Volume);
+    }
+
+    /// <summary>
+    /// 効果音を鳴らす。ただし同じ音を minInterval 秒以内にもう鳴らしていたら鳴らさない（たくさん重なってうるさくならないように）。
+    /// </summary>
+    public static void PlaySe(SeType type, float minInterval)
+    {
+        float now = Time.unscaledTime;
+        if (_lastSeTimes.TryGetValue(type, out float last) && now - last < minInterval) return;
+
+        _lastSeTimes[type] = now;
+        PlaySe(type);
     }
 
     /// <summary>
@@ -108,5 +124,6 @@ public static class LumenSound
         _library = null;
         _triedLoad = false;
         _currentClip = null;
+        _lastSeTimes.Clear();
     }
 }
