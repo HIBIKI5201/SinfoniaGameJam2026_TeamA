@@ -6,6 +6,8 @@ public enum BgmType
     Stage,
     Boss,
     Result,
+    StageSelect,
+    GameOver,
 }
 
 // 鳴らせる効果音の種類。LumenSound.PlaySe にこれを渡す。
