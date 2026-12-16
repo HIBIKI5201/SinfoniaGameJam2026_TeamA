@@ -12,6 +12,8 @@ using UnityEngine.InputSystem;
 //H：被弾
 //R：スコアリセット
 //5〜9：ボス怒りレベル1〜5
+//G：プレイヤー死亡
+//C：ボス撃破
 public class GameEventsDebugInput : MonoBehaviour
 {
     [SerializeField] private ScoreManager _scoreManager;
@@ -60,6 +62,16 @@ public class GameEventsDebugInput : MonoBehaviour
         if (keyboard.rKey.wasPressedThisFrame && _scoreManager != null)
         {
             _scoreManager.ResetScore();
+        }
+
+        if (keyboard.gKey.wasPressedThisFrame)
+        {
+            GameEvents.RaisePlayerDied();
+        }
+
+        if (keyboard.cKey.wasPressedThisFrame)
+        {
+            GameEvents.RaiseBossDefeated();
         }
 
         // 数字キー5〜9で、ボスの怒りレベル1〜5を送る。
