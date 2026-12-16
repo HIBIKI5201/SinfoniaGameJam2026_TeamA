@@ -3,10 +3,13 @@ using UnityEngine;
 
 // 「？」か「！」になっている敵を、どの敵か・どの状態かと一緒に覚えておく置き場所。
 // 入れる人：敵（佐野）。気づき具合が変わったら SetState(自分の transform, 新しい状態) を呼ぶ。
-// 読む人：ライトの縁の弧（笹）。敵ごとの方向と色を出すのに使う。
+// 読む人：ライトの縁の弧（笹）。敵ごとの方向と色を出すのに使う。？と！の効果音もここから鳴る。
 // Normal にした敵と、倒れて消えた敵は自動でいなくなる。
 public static class EnemyAwarenessBoard
 {
+    // 敵の気づき具合が上がったとき（ふつう → ？、？ → ！ など）の知らせ。効果音が使う
+    public static event System.Action<Transform, AwarenessState> StateRaised;
+
     // 気づいている敵と、その状態
     private static readonly Dictionary<Transform, AwarenessState> _states = new Dictionary<Transform, AwarenessState>();
 
@@ -19,6 +22,10 @@ public static class EnemyAwarenessBoard
     public static void SetState(Transform enemy, AwarenessState state)
     {
         if (enemy == null) return;
+
+        // 前の状態（入っていなければ「ふつう」）より上がったときだけ知らせる。同じ状態を何度入れても鳴らない
+        if (!_states.TryGetValue(enemy, out AwarenessState before)) before = AwarenessState.Normal;
+        if (state > before) StateRaised?.Invoke(enemy, state);
 
         if (state == AwarenessState.Normal)
         {
