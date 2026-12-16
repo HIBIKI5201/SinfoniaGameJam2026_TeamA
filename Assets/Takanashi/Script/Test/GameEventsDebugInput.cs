@@ -14,6 +14,7 @@ using UnityEngine.InputSystem;
 //5〜9：ボス怒りレベル1〜5
 //G：プレイヤー死亡
 //C：ボス撃破
+//B：ボス戦開始
 public class GameEventsDebugInput : MonoBehaviour
 {
     [SerializeField] private ScoreManager _scoreManager;
@@ -67,6 +68,12 @@ public class GameEventsDebugInput : MonoBehaviour
         if (keyboard.gKey.wasPressedThisFrame)
         {
             GameEvents.RaisePlayerDied();
+        }
+
+        // Bでボス戦を開始し、時間を空けてからCで倒すと、タイムボーナスを確認できる。
+        if (keyboard.bKey.wasPressedThisFrame)
+        {
+            GameEvents.RaiseBossStarted();
         }
 
         if (keyboard.cKey.wasPressedThisFrame)

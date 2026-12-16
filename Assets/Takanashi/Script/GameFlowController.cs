@@ -5,12 +5,13 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// ゲームの終わり方を決める。
 /// 残機0のイベントでゲームオーバー、ボス撃破のイベントでクリアにし、
-/// スコアとタイムを保存してからリザルト画面へ移る。
+/// ボスのタイムボーナスを加えたスコアとタイムを保存してからリザルト画面へ移る。
 /// </summary>
 public class GameFlowController : MonoBehaviour
 {
     [SerializeField] private ScoreManager _scoreManager;
     [SerializeField] private StageTimer _stageTimer;
+    [SerializeField] private BossTimeScore _bossTimeScore;
     [SerializeField] private string _resultSceneName;
     [SerializeField] private float _resultDelaySeconds = 1.5f;
     [SerializeField] private MonoBehaviour[] _behavioursToDisableOnEnd;
@@ -19,7 +20,7 @@ public class GameFlowController : MonoBehaviour
 
     private void Awake()
     {
-        if (_scoreManager == null || _stageTimer == null ||
+        if (_scoreManager == null || _stageTimer == null || _bossTimeScore == null ||
             string.IsNullOrWhiteSpace(_resultSceneName))
         {
             Debug.LogError("GameFlowControllerの参照またはリザルトのシーン名がInspectorで設定されていません。", this);
@@ -67,7 +68,30 @@ public class GameFlowController : MonoBehaviour
         _hasEnded = true;
 
         float elapsedSeconds = _stageTimer.StopTimer();
-        GameResultData.SetResult(isClear, _scoreManager.Score, elapsedSeconds);
+        float bossElapsedSeconds = 0f;
+        int bossTimeBonus = 0;
+        bool hasBossTime = false;
+
+        if (isClear)
+        {
+            // リザルトへ渡す前にボーナスを確定し、合計スコアへ加える。
+            bossTimeBonus = _bossTimeScore.CompleteBossBattle();
+            hasBossTime = _bossTimeScore.HasRecordedTime;
+            bossElapsedSeconds = hasBossTime ? _bossTimeScore.ElapsedSeconds : 0f;
+
+            if (bossTimeBonus > 0)
+            {
+                _scoreManager.AddScore(bossTimeBonus);
+            }
+        }
+
+        GameResultData.SetResult(
+            isClear,
+            _scoreManager.Score,
+            elapsedSeconds,
+            bossElapsedSeconds,
+            bossTimeBonus,
+            hasBossTime);
 
         StopGameplay();
         StartCoroutine(LoadResultSceneAfterDelay());
