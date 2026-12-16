@@ -2,9 +2,9 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// 1ステージ分のスコアと、連続キルの倍率を管理する。
+/// 1ステージ分のスコア・倒した敵の数・ステルスキル数・連続キルの倍率を管理する。
 /// 敵が倒れたイベントをGameEventsから受け取り、点数を加算する。
-/// ステージのシーンに1つ置き、ステージ開始時に0へ戻る。
+/// ステージのシーンに1つ置き、ステージ開始時に初期状態へ戻る。
 /// </summary>
 public class ScoreManager : MonoBehaviour
 {
@@ -18,7 +18,10 @@ public class ScoreManager : MonoBehaviour
     [SerializeField] private float _stealthMultiplier = 2f;
 
     private int _score;
+    private int _enemyKillCount;
+    private int _stealthKillCount;
     private float _comboMultiplier = DefaultComboMultiplier;
+    private float _highestComboMultiplier = DefaultComboMultiplier;
     private float _comboExpireTime;
     private bool _hasCombo;
 
@@ -28,11 +31,20 @@ public class ScoreManager : MonoBehaviour
     /// <summary>連続キルの倍率が変わったときに呼ばれる。HUDが受け取る。</summary>
     public event Action<float> OnComboMultiplierChanged;
 
-    /// <summary>現在のスコア。</summary>
+    /// <summary>現在の合計スコア。</summary>
     public int Score => _score;
+
+    /// <summary>倒した雑魚敵の数。ボスは含まない。</summary>
+    public int EnemyKillCount => _enemyKillCount;
+
+    /// <summary>ステルスキルで倒した雑魚敵の数。</summary>
+    public int StealthKillCount => _stealthKillCount;
 
     /// <summary>現在の連続キル倍率。</summary>
     public float ComboMultiplier => _comboMultiplier;
+
+    /// <summary>このステージで記録した最大の連続キル倍率。</summary>
+    public float HighestComboMultiplier => _highestComboMultiplier;
 
     private void OnEnable()
     {
@@ -81,11 +93,15 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// スコアと連続キル倍率を初期状態へ戻す。ステージ開始時に呼ぶ。
+    /// スコア・撃破数・ステルスキル数・連続キル倍率を初期状態へ戻す。
+    /// ステージ開始時に呼ぶ。
     /// </summary>
     public void ResetScore()
     {
         _score = 0;
+        _enemyKillCount = 0;
+        _stealthKillCount = 0;
+        _highestComboMultiplier = DefaultComboMultiplier;
         _hasCombo = false;
         SetComboMultiplier(DefaultComboMultiplier);
         OnScoreChanged?.Invoke(_score);
@@ -93,6 +109,13 @@ public class ScoreManager : MonoBehaviour
 
     private void OnEnemyKilled(EnemyType type, bool isStealth, Vector2 position)
     {
+        _enemyKillCount++;
+
+        if (isStealth)
+        {
+            _stealthKillCount++;
+        }
+
         if (_hasCombo && Time.time < _comboExpireTime)
         {
             // 猶予時間内に次を倒したので、この撃破から倍率を上げる。
@@ -137,6 +160,12 @@ public class ScoreManager : MonoBehaviour
         }
 
         _comboMultiplier = multiplier;
+
+        if (_comboMultiplier > _highestComboMultiplier)
+        {
+            _highestComboMultiplier = _comboMultiplier;
+        }
+
         OnComboMultiplierChanged?.Invoke(_comboMultiplier);
     }
 }

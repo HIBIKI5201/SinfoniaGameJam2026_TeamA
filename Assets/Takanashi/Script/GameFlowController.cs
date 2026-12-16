@@ -5,13 +5,14 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// ゲームの終わり方を決める。
 /// 残機0のイベントでゲームオーバー、ボス撃破のイベントでクリアにし、
-/// ボスのタイムボーナスを加えたスコアとタイムを保存してからリザルト画面へ移る。
+/// 内訳・合計スコア・ハイスコアを保存してからリザルト画面へ移る。
 /// </summary>
 public class GameFlowController : MonoBehaviour
 {
     [SerializeField] private ScoreManager _scoreManager;
     [SerializeField] private StageTimer _stageTimer;
     [SerializeField] private BossTimeScore _bossTimeScore;
+    [SerializeField] private string _stageSceneName;
     [SerializeField] private string _resultSceneName;
     [SerializeField] private float _resultDelaySeconds = 1.5f;
     [SerializeField] private MonoBehaviour[] _behavioursToDisableOnEnd;
@@ -36,6 +37,12 @@ public class GameFlowController : MonoBehaviour
 
     private void Start()
     {
+        // Startより先に終了イベントを受け取っていた場合は、その結果を消さない。
+        if (_hasEnded)
+        {
+            return;
+        }
+
         // 前のシーンで止めたままになっていても、ステージ開始時は通常速度へ戻す。
         Time.timeScale = 1f;
         GameResultData.Clear();
@@ -85,13 +92,42 @@ public class GameFlowController : MonoBehaviour
             }
         }
 
+        int totalScore = _scoreManager.Score;
+
+        // 倒した数には雑魚敵に加え、クリアした場合はボスも含める。
+        int defeatedCount = _scoreManager.EnemyKillCount + (isClear ? 1 : 0);
+
+        // Stage Scene Nameが空欄なら、現在遊んでいるシーンをもう一度読み込む。
+        string stageSceneName = string.IsNullOrWhiteSpace(_stageSceneName)
+            ? SceneManager.GetActiveScene().name
+            : _stageSceneName;
+
+        // ハイスコアはステージのシーンごとに保存する。
+        // ゲームオーバーでも、合計スコアが上回れば更新する。
+        string highScoreKey = $"LUMEN.HighScore.{stageSceneName}";
+        int previousHighScore = PlayerPrefs.GetInt(highScoreKey, 0);
+        bool isNewRecord = totalScore > previousHighScore;
+        int highScore = Mathf.Max(previousHighScore, totalScore);
+
+        if (isNewRecord)
+        {
+            PlayerPrefs.SetInt(highScoreKey, totalScore);
+            PlayerPrefs.Save();
+        }
+
         GameResultData.SetResult(
-            isClear,
-            _scoreManager.Score,
-            elapsedSeconds,
-            bossElapsedSeconds,
-            bossTimeBonus,
-            hasBossTime);
+            isClear: isClear,
+            score: totalScore,
+            elapsedSeconds: elapsedSeconds,
+            defeatedCount: defeatedCount,
+            stealthKillCount: _scoreManager.StealthKillCount,
+            highestComboMultiplier: _scoreManager.HighestComboMultiplier,
+            bossElapsedSeconds: bossElapsedSeconds,
+            bossTimeBonus: bossTimeBonus,
+            hasBossTime: hasBossTime,
+            highScore: highScore,
+            isNewRecord: isNewRecord,
+            stageSceneName: stageSceneName);
 
         StopGameplay();
         StartCoroutine(LoadResultSceneAfterDelay());
