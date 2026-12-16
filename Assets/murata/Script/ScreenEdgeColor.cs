@@ -23,9 +23,10 @@ public class ScreenEdgeColor : MonoBehaviour
 
     [Header("ボス戦（怒りレベル 1〜5 の順）")]
     // 怒りレベルごとの縁の色。0 番が Lv1、4 番が Lv5
+    // 透明（A を 0）にしたレベルは、縁を出さずに通常のとき（暗いまま）と同じ見た目にする
     [SerializeField] private Color[] _angerColors =
     {
-        new Color(1f, 0.82f, 0.25f),  // Lv1：黄
+        new Color(1f, 0.82f, 0.25f, 0f),  // Lv1：出さない（12/16 決定：ボス戦の始まりは暗いまま）
         new Color(1f, 0.69f, 0.24f),  // Lv2：黄みの橙
         new Color(1f, 0.54f, 0.24f),  // Lv3：橙
         new Color(1f, 0.42f, 0.27f),  // Lv4：赤みの橙
@@ -160,6 +161,16 @@ public class ScreenEdgeColor : MonoBehaviour
         {
             int index = Mathf.Clamp(_angerLevel - 1, 0, _angerColors.Length - 1);
             color = _angerColors[index];
+
+            // 透明にしたレベルは縁を出さない。通常のとき（暗いまま）と同じにする
+            if (color.a <= 0f)
+            {
+                color = _normalColor;
+                intensity = _normalIntensity;
+                blinksPerSecond = 0f;
+                return;
+            }
+
             intensity = _warningIntensity;
             // 一番上の怒りレベル（Lv5）だけ、早めに点滅させる
             blinksPerSecond = index == _angerColors.Length - 1 ? _fastBlinksPerSecond : 0f;
