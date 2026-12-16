@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: feb318a1fff549b6976e2f8653399f6a, type: 3}
   m_Name: FeatureConfig
   m_EditorClassIdentifier: SymphonyFramework::SymphonyFramework.Config.FeatureConfig
+<<<<<<< HEAD
   _manuscript: 0
   _fermata: 0
   _partitura: 0
@@ -20,3 +21,13 @@ MonoBehaviour:
   _sonority: 0
   _debugHUD: 0
   _isSetupCompleted: 0
+=======
+  _manuscript: 1
+  _fermata: 1
+  _partitura: 1
+  _attacca: 1
+  _suite: 1
+  _sonority: 1
+  _debugHUD: 1
+  _isSetupCompleted: 1
+>>>>>>> 8ec8cca720554cd2a7265052fd07b33116f725ca

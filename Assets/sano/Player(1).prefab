@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 2863765431189382825}
   - component: {fileID: 6998724500297342721}
   m_Layer: 3
-  m_Name: Player
+  m_Name: Player(1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33,7 +33,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6189145894292061415}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2305998137154411741
@@ -48,8 +49,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e65c85fc334b4194895bf5f8de1af4f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMover
-  _moveSpeed: 15
-  _slowMoveSpeed: 5
+  _moveSpeed: 5
+  _slowMoveSpeed: 2
+  _bulletPrefab: {fileID: 3603096053450335827, guid: ed9f9bfa511348a4c910547e57a66a1a, type: 3}
+  _shootPoint: {fileID: 6189145894292061415}
+  _shotInterval: 0.3
 --- !u!114 &2692964639013109810
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -194,3 +198,34 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!1 &6719066788717389340
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6189145894292061415}
+  m_Layer: 0
+  m_Name: ShootPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6189145894292061415
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6719066788717389340}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.8, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6885553101468860061}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

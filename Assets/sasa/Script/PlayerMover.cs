@@ -5,15 +5,26 @@ public class PlayerMover : MonoBehaviour
 {
     private LumenInput _input;
     private Rigidbody2D _rigidbody2D;
-    private ScrollController _scrollController;
     private PlayerBoundsLimiter _boundsLimiter;
 
     // Updateで取得した入力を保持する
     private Vector2 _moveDirection;
     private bool _isSlowMoving;
 
+    // 次の弾を発射するまでの残り時間
+    private float _shotTimer;
+
     [SerializeField] private float _moveSpeed = 5f;
     [SerializeField] private float _slowMoveSpeed = 2f;
+
+    // 発射する弾のPrefab
+    [SerializeField] private GameObject _bulletPrefab;
+
+    // 弾を発射する位置
+    [SerializeField] private Transform _shootPoint;
+
+    // 弾を発射する間隔（秒）
+    [SerializeField] private float _shotInterval = 0.3f;
 
     /// <summary>必要なコンポーネントを取得する。</summary>
     void Start()
@@ -22,11 +33,10 @@ public class PlayerMover : MonoBehaviour
         _input.Player.Enable();
 
         _rigidbody2D = GetComponent<Rigidbody2D>();
-        _scrollController = FindFirstObjectByType<ScrollController>();
         _boundsLimiter = GetComponent<PlayerBoundsLimiter>();
     }
 
-    /// <summary>プレイヤーの移動入力を取得する。</summary>
+    /// <summary>プレイヤーの移動・ショット入力を取得する。</summary>
     void Update()
     {
         Vector2 moveInput = _input.Player.Move.ReadValue<Vector2>();
@@ -35,36 +45,58 @@ public class PlayerMover : MonoBehaviour
         _moveDirection = Vector2.ClampMagnitude(moveInput, 1f);
 
         _isSlowMoving = _input.Player.Slow.IsPressed();
+
+        // Shootを押している間、弾を発射する
+        if (_input.Player.Shoot.IsPressed())
+        {
+            _shotTimer -= Time.deltaTime;
+
+            // 発射可能な時間になったら弾を発射する
+            if (_shotTimer <= 0f)
+            {
+                Shoot();
+
+                // 次の発射までの時間を設定する
+                _shotTimer = _shotInterval;
+            }
+        }
+        else
+        {
+            // ボタンを離したら次回の発射をすぐにできるようにする
+            _shotTimer = 0f;
+        }
     }
 
-    /// <summary>入力とスクロールによる速度を設定する。</summary>
+    /// <summary>入力に応じた移動速度を設定する。</summary>
     void FixedUpdate()
     {
         float currentSpeed = _isSlowMoving
             ? _slowMoveSpeed
             : _moveSpeed;
 
-        // 入力による移動速度
-        Vector2 inputVelocity = _moveDirection * currentSpeed;
+        // 入力方向と移動速度から速度を設定する
+        _rigidbody2D.linearVelocity = _moveDirection * currentSpeed;
+    }
 
-        // スクロールによる移動速度
-        Vector2 scrollVelocity = Vector2.zero;
-
-        if (_scrollController != null && _scrollController.IsScrolling)
-        {
-            scrollVelocity = Vector2.right * _scrollController.ScrollSpeed;
-        }
-
-        // 入力速度とスクロール速度を合算する
-        Vector2 velocity = inputVelocity + scrollVelocity;
-
-        // 画面端から外へ向かう速度を制限する
-        velocity = _boundsLimiter.ClampVelocity(
-            velocity,
-            scrollVelocity
+    /// <summary>弾を発射する。</summary>
+    void Shoot()
+    {
+        // 弾を発射位置に生成する
+        Instantiate(
+            _bulletPrefab,
+            _shootPoint.position,
+            Quaternion.identity
         );
+        LumenSound.PlaySe(SeType.Shot);
+    }
 
-        _rigidbody2D.linearVelocity = velocity;
+    /// <summary>画面内に自機を収め、位置情報を更新する。</summary>
+    void LateUpdate()
+    {
+        // カメラの表示範囲から出ないように位置を制限する
+        _rigidbody2D.position = _boundsLimiter.ClampPosition(
+            _rigidbody2D.position
+        );
 
         // 敵などが参照するプレイヤーの位置を更新
         PlayerLocator.Position = _rigidbody2D.position;
