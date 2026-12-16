@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7400000007}
   - component: {fileID: 7400000008}
   - component: {fileID: 7400000009}
+  - component: {fileID: 7400000010}
   m_Layer: 6
   m_Name: Boss
   m_TagString: Untagged
@@ -1352,3 +1353,34 @@ MonoBehaviour:
   _wobbleAngle: 4
   _wobbleSpeed: 0.6
   _arcSegments: 8
+--- !u!114 &7400000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e5f2a3b4c6d47e8b0f1a2b3c4d5e6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossShooter
+  _bulletPrefab: {fileID: 7500000003, guid: a1f2e3d4c5b647a8b9c0d1e2f3a4b5c6, type: 3}
+  _muzzleOffset: {x: -2.5, y: -0.3}
+  _bulletSpeed: 5
+  _firstDelay: 1
+  _patternInterval: 2
+  _patterns:
+  - 0
+  - 1
+  - 2
+  _angerLevel: 1
+  _aimedCount: 3
+  _aimedCountPerLevel: 1
+  _aimedBurstInterval: 0.15
+  _fanCount: 3
+  _fanCountPerLevel: 1
+  _fanAngle: 50
+  _ringCount: 8
+  _ringCountPerLevel: 3
+  _ringRotateStep: 11
