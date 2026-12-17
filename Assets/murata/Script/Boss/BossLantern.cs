@@ -28,6 +28,10 @@ public class BossLantern : MonoBehaviour
     // 点滅しているか
     public bool IsBlinking { get; private set; }
 
+    // ボスが暗闇に潜っている間は、残っている提灯も光らせない（BossStealthCycle が切り替える）
+    // 「消えた（壊れた）」とは別。潜りから出たら、残っている提灯はまた光る
+    public bool IsHidden { get; private set; }
+
     private void Awake()
     {
         FindComponents();
@@ -38,7 +42,7 @@ public class BossLantern : MonoBehaviour
     /// </summary>
     private void Update()
     {
-        if (!IsLit || !IsBlinking) return;
+        if (!IsLit || !IsBlinking || IsHidden) return;
 
         float cycle = _blinkOnTime + _blinkOffTime;
         if (cycle <= 0f) return;
@@ -68,12 +72,36 @@ public class BossLantern : MonoBehaviour
         ApplyVisible(IsLit);
     }
 
+    // 光の元の明るさ（SetDim で暗くする前の値。まだ覚えていなければ -1）
+    private float _baseIntensity = -1f;
+
     /// <summary>
-    /// 光と光の範囲を、見える・見えないに合わせる。
+    /// 光の明るさを、元の明るさの何割にするか決める（1 で元どおり、0 で真っ暗）。潜るときにゆっくり消すのに使う。
+    /// </summary>
+    public void SetDim(float amount)
+    {
+        FindComponents();
+        if (_baseIntensity < 0f) _baseIntensity = _light.intensity;
+        _light.intensity = _baseIntensity * Mathf.Clamp01(amount);
+    }
+
+    /// <summary>
+    /// 暗闇に潜っている間は光らせない・潜りから出たらまた光らせる。消えた提灯はそのまま消えている。
+    /// </summary>
+    public void SetHidden(bool hidden)
+    {
+        IsHidden = hidden;
+        _blinkTimer = 0f;
+        ApplyVisible(IsLit);
+    }
+
+    /// <summary>
+    /// 光と光の範囲を、見える・見えないに合わせる。潜っている間はいつも見えない。
     /// </summary>
     private void ApplyVisible(bool visible)
     {
         FindComponents();
+        visible = visible && !IsHidden;
 
         _light.enabled = visible;
         if (_area != null)

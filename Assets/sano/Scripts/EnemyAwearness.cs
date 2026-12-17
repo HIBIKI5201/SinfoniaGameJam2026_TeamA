@@ -107,6 +107,18 @@ public class EnemyAwearness : MonoBehaviour
     }
 
     /// <summary>
+    /// ゲージを 0 に戻して、気づいていない状態に戻す（ボスが暗闇に潜り直したとき）。
+    /// </summary>
+    public void ResetToNormal()
+    {
+        _alertGauge = 0f;
+        _timeSinceSeen = 0f;
+        _isPlayerInSight = false;
+        OnGaugeChanged?.Invoke(GaugeNormalized);
+        SetState(AwarenessState.Normal);
+    }
+
+    /// <summary>
     /// ゲージを飛ばして、すぐ「！」にする（チョウチンアンコウの提灯の光に自機が入ったとき）。
     /// </summary>
     public void ForceAlert()
