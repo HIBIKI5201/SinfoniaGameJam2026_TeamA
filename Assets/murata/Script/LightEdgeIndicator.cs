@@ -27,6 +27,9 @@ public class LightEdgeIndicator : MonoBehaviour
     // 弧をライトの縁からどれだけ内側に寄せるか。0 ならちょうど縁
     [SerializeField] private float _insetFromEdge = 0.05f;
 
+    [Tooltip("ライトが扇形のときに弧を出す円の半径。扇形だと光の縁は一方向にしかないので、自機のまわりの小さな円に出す")]
+    [SerializeField] private float _coneArcRadius = 1.3f;
+
     // 弧を何個の点でつなぐか。多いほどなめらか
     [SerializeField, Range(4, 64)] private int _segments = 16;
 
@@ -55,7 +58,11 @@ public class LightEdgeIndicator : MonoBehaviour
     {
         EnemyAwarenessBoard.GetAwareEnemies(_awareEnemies);
 
-        float radius = (_playerLight != null ? _playerLight.Radius : 3f) - _insetFromEdge;
+        // 丸いライトなら縁に、扇形のライトなら自機のまわりの小さな円に出す
+        float radius;
+        if (_playerLight == null) radius = 3f;
+        else if (_playerLight.IsCone) radius = _coneArcRadius;
+        else radius = _playerLight.Radius - _insetFromEdge;
         Vector2 center = transform.position;
 
         for (int i = 0; i < _awareEnemies.Count; i++)
