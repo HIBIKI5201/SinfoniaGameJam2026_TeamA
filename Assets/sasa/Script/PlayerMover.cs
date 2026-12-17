@@ -26,6 +26,12 @@ public class PlayerMover : MonoBehaviour
     // 弾を発射する間隔（秒）
     [SerializeField] private float _shotInterval = 0.3f;
 
+    [SerializeField, Tooltip("オンにすると、画面のスクロールといっしょに自機も右へ進む（手を離しても画面の中で止まって見える）。Move Speed は画面の中での速さになる")]
+    private bool _moveWithScroll = true;
+
+    // カメラのスクロール（いっしょに動くときに使う）
+    private ScrollController _scroll;
+
     /// <summary>必要なコンポーネントを取得する。</summary>
     void Start()
     {
@@ -34,6 +40,11 @@ public class PlayerMover : MonoBehaviour
 
         _rigidbody2D = GetComponent<Rigidbody2D>();
         _boundsLimiter = GetComponent<PlayerBoundsLimiter>();
+
+        if (Camera.main != null)
+        {
+            _scroll = Camera.main.GetComponent<ScrollController>();
+        }
     }
 
     /// <summary>入力を止めて片づける（止めずに捨てると、Unity がメモリもれの警告を出す）。</summary>
@@ -84,7 +95,15 @@ public class PlayerMover : MonoBehaviour
             : _moveSpeed;
 
         // 入力方向と移動速度から速度を設定する
-        _rigidbody2D.linearVelocity = _moveDirection * currentSpeed;
+        Vector2 velocity = _moveDirection * currentSpeed;
+
+        // スクロール中は、画面といっしょに右へ流れる分を足す
+        if (_moveWithScroll && _scroll != null && _scroll.IsScrolling)
+        {
+            velocity.x += _scroll.ScrollSpeed;
+        }
+
+        _rigidbody2D.linearVelocity = velocity;
     }
 
     /// <summary>弾を発射する。</summary>
