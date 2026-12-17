@@ -5,21 +5,30 @@ using UnityEngine;
 // 始まると GameEvents.RaiseBossStarted() を呼ぶので、ボスのタイムの計測（髙梨）と BGM の切り替え（BossSound）も自動で始まる
 public class BossBattleStarter : MonoBehaviour
 {
-    // ボス戦を始めるスクロールの距離（StageGuide の Boss X と同じ値にする）
-    // 試すときは小さくすると、すぐボス戦になる
+    [Tooltip("ボス戦を始めるスクロールの距離（StageGuide の Boss X と同じ値にする）。試すときは小さくすると、すぐボス戦になる")]
     [SerializeField] private float _startDistance = 300f;
 
-    // カメラに付いている強制スクロール。空なら Main Camera から探す
+    [Tooltip("カメラに付いている強制スクロール。空なら Main Camera から探す")]
     [SerializeField] private ScrollController _scroll;
 
-    // 出すボスの Prefab
+    [Tooltip("出すボスの Prefab")]
     [SerializeField] private BossEntrance _bossPrefab;
 
-    // ボスが止まる位置。画面の真ん中から右へどれだけずらすか
+    [Header("ボスの位置")]
+    [Tooltip("ボスが止まる位置。画面の真ん中から右へどれだけずらすか（マス）。再生中に変えると、止まったあとのボスがその場で動く")]
     [SerializeField] private float _bossStopOffsetX = 4.5f;
 
-    // ボスを出す位置。画面の右端からさらに右へどれだけ離すか（ボスの体が画面に映らない距離にする）
+    [Tooltip("ボスが止まる位置。画面の真ん中から上へどれだけずらすか（マス。下はマイナス）。再生中に変えると、止まったあとのボスがその場で動く")]
+    [SerializeField] private float _bossStopOffsetY = 0f;
+
+    [Tooltip("ボスを出す位置。画面の右端からさらに右へどれだけ離すか（ボスの体が画面に映らない距離にする）")]
     [SerializeField] private float _bossSpawnMargin = 5f;
+
+    // 前のフレームの止まる位置（再生中に変わったかを調べるため）
+    private Vector2 _appliedStopOffset;
+
+    // ボスの HP（倒れたあとは位置を動かさないため）
+    private BossHealth _bossHealth;
 
     // もうボス戦が始まったか
     public bool IsStarted { get; private set; }
@@ -49,16 +58,50 @@ public class BossBattleStarter : MonoBehaviour
     }
 
     /// <summary>
-    /// スクロールの距離が決めた距離に着いたら、ボス戦を始める。
+    /// スクロールの距離が決めた距離に着いたら、ボス戦を始める。始まったあとは、止まる位置の変更をボスに反映する。
     /// </summary>
     private void Update()
     {
-        if (IsStarted || _scroll == null) return;
+        if (IsStarted)
+        {
+            ApplyStopOffsetChange();
+            return;
+        }
+
+        if (_scroll == null) return;
 
         if (_scroll.Distance >= _startDistance)
         {
             StartBattle();
         }
+    }
+
+    /// <summary>
+    /// 再生中にインスペクターで止まる位置を変えたら、止まったあとのボスをその位置へ動かす。
+    /// 登場の途中と倒れたあとは動かさない（登場と撃破の演出が位置を動かしているため）。
+    /// </summary>
+    private void ApplyStopOffsetChange()
+    {
+        Vector2 offset = new Vector2(_bossStopOffsetX, _bossStopOffsetY);
+        if (offset == _appliedStopOffset) return;
+
+        if (Boss == null || !Boss.HasArrived) return;
+        if (_bossHealth != null && _bossHealth.IsDefeated) return;
+
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        Boss.transform.position = StopPosition(cam);
+        _appliedStopOffset = offset;
+    }
+
+    /// <summary>
+    /// ボスが止まる位置（画面の真ん中から、決めた分だけずらした位置）。
+    /// </summary>
+    private Vector3 StopPosition(Camera cam)
+    {
+        Vector3 center = cam.transform.position;
+        return new Vector3(center.x + _bossStopOffsetX, center.y + _bossStopOffsetY, 0f);
     }
 
     /// <summary>
@@ -93,10 +136,13 @@ public class BossBattleStarter : MonoBehaviour
         Vector3 center = cam.transform.position;
         float halfWidth = cam.orthographicSize * cam.aspect;
 
-        Vector3 spawnPosition = new Vector3(center.x + halfWidth + _bossSpawnMargin, center.y, 0f);
-        Vector2 stopPosition = new Vector2(center.x + _bossStopOffsetX, center.y);
+        // 止まる位置と同じ高さから入ってくる
+        Vector3 stopPosition = StopPosition(cam);
+        Vector3 spawnPosition = new Vector3(center.x + halfWidth + _bossSpawnMargin, stopPosition.y, 0f);
 
         Boss = Instantiate(_bossPrefab, spawnPosition, Quaternion.identity);
+        _bossHealth = Boss.GetComponent<BossHealth>();
+        _appliedStopOffset = new Vector2(_bossStopOffsetX, _bossStopOffsetY);
         Boss.Enter(stopPosition);
     }
 }
