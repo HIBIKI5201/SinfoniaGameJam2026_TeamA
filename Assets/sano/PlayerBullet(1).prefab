@@ -118,7 +118,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &9160944206310829629
 Transform:
   m_ObjectHideFlags: 0
@@ -148,6 +148,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBullet
   _speed: 10
+  _damage: 10
+  _hitLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  _maxDistance: 0
 --- !u!212 &4343340440499677883
 SpriteRenderer:
   serializedVersion: 2
