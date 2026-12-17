@@ -4,9 +4,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // ボスの怒りレベルが上がったときの演出
-// 時間を止めて、画面を赤く光らせ、「ANGER Lv.○」の文字を叩きつけるように出して揺らし、消えたら時間を戻す
+// 時間を止めて、画面を赤く光らせ、「怒り Lv.○」の文字を叩きつけるように出して揺らし、消えたら時間を戻す
 // どこにも置かなくてよい。BossStealthCycle が BossAngerCutin.Play を呼ぶと、その場で画面を作って流し、終わったら消える
-// 日本語のフォントがプロジェクトにないので、文字は英語にしている
+// 文字のフォントは TMP Settings の Default Font Asset（DotGothic16）が使われる
 public class BossAngerCutin : MonoBehaviour
 {
     // 文字が飛び込んでくる秒数
@@ -82,8 +82,8 @@ public class BossAngerCutin : MonoBehaviour
         _flash.color = WithAlpha(FlashColor, 0f);
 
         string levelText = level >= 5 ? "MAX" : level.ToString();
-        _main = CreateText("Main", $"ANGER  Lv.{levelText}", MainFontSize, MainColor, new Vector2(0f, -10f));
-        _sub = CreateText("Sub", level >= 5 ? "!! FULL RAGE !!" : "!! THE BOSS GROWS ANGRY !!", SubFontSize, SubColor, new Vector2(0f, 130f));
+        _main = CreateText("Main", $"怒り Lv.{levelText}", MainFontSize, MainColor, new Vector2(0f, -10f));
+        _sub = CreateText("Sub", level >= 5 ? "深海の主が 激昂した！" : "深海の主が 怒りはじめた…", SubFontSize, SubColor, new Vector2(0f, 130f));
     }
 
     /// <summary>
