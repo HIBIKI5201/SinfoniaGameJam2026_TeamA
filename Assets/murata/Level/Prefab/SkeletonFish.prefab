@@ -21,7 +21,7 @@ GameObject:
   - component: {fileID: 7800000012}
   - component: {fileID: 7800000013}
   - component: {fileID: 7800000014}
-  - component: {fileID: 7800000015}
+  - component: {fileID: 6194027385716402983}
   m_Layer: 6
   m_Name: SkeletonFish
   m_TagString: Untagged
@@ -235,7 +235,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkeletonSwim
   _swimSpeed: 0.6
-  _waveHeight: 0.25
+  _waveHeight: 0.12
   _wavePeriod: 1.6
   _rushSpeed: 7
   _rushAccelTime: 0.15
@@ -330,7 +330,7 @@ MonoBehaviour:
   _lineMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   _sortingLayerName: Effect
   _sortingOrder: 10
---- !u!114 &7800000015
+--- !u!114 &6194027385716402983
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
