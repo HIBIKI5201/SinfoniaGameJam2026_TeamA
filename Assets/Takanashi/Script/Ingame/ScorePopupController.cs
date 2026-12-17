@@ -25,6 +25,12 @@ public class ScorePopupController : MonoBehaviour
     [SerializeField] private Color _stealthColor = new Color(1f, 0.9f, 0.25f, 1f);
     [SerializeField] private Color _comboColor = new Color(1f, 0.55f, 0.15f, 1f);
     [SerializeField] private Color _closeColor = new Color(0.45f, 1f, 0.65f, 1f);
+    [Tooltip("コンボの倍率がこの値のとき、数字がいちばん大きく・赤くなる（ScoreManager の最大倍率に合わせる）")]
+    [SerializeField] private float _maxComboForEffect = 3f;
+    [Tooltip("コンボがいちばん高いときの、数字の大きさの倍率")]
+    [SerializeField] private float _maxComboFontScale = 1.7f;
+    [Tooltip("コンボがいちばん高いときの数字の色")]
+    [SerializeField] private Color _maxComboColor = new Color(1f, 0.25f, 0.2f, 1f);
 
     private void Awake()
     {
@@ -87,7 +93,11 @@ public class ScorePopupController : MonoBehaviour
         Vector2 worldPosition)
     {
         Camera eventCamera = GetEventCamera();
-        Vector2 screenPosition = RectTransformUtility.WorldToScreenPoint(eventCamera, worldPosition);
+        // 敵の位置（ワールド座標）を画面の座標に直すのは、ゲームを映しているカメラで行う。
+        // Screen Space - Overlay の Canvas では eventCamera が null になり、
+        // null のまま変換するとワールド座標がそのまま画面の座標として扱われ、左下にずれてしまう。
+        Camera worldCamera = Camera.main;
+        Vector2 screenPosition = RectTransformUtility.WorldToScreenPoint(worldCamera, worldPosition);
 
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _popupParent,
@@ -112,6 +122,14 @@ public class ScorePopupController : MonoBehaviour
             comboMultiplier,
             closeBonusScore);
         text.color = ChooseColor(isStealth, comboMultiplier, closeBonusScore);
+
+        // コンボが続くほど、数字を大きく・色を強くする（爽快感）
+        float comboLevel = Mathf.Clamp01((comboMultiplier - 1f) / Mathf.Max(_maxComboForEffect - 1f, 0.01f));
+        text.fontSize = _fontSize * Mathf.Lerp(1f, _maxComboFontScale, comboLevel);
+        if (!isStealth && comboMultiplier > 1.01f)
+        {
+            text.color = Color.Lerp(_comboColor, _maxComboColor, comboLevel);
+        }
         rectTransform.anchoredPosition = localPosition;
         rectTransform.SetAsLastSibling();
         canvasGroup.alpha = 1f;

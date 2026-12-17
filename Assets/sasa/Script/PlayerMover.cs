@@ -36,6 +36,15 @@ public class PlayerMover : MonoBehaviour
         _boundsLimiter = GetComponent<PlayerBoundsLimiter>();
     }
 
+    /// <summary>入力を止めて片づける（止めずに捨てると、Unity がメモリもれの警告を出す）。</summary>
+    void OnDestroy()
+    {
+        if (_input == null) return;
+
+        _input.Player.Disable();
+        _input.Dispose();
+    }
+
     /// <summary>プレイヤーの移動・ショット入力を取得する。</summary>
     void Update()
     {

@@ -1401,7 +1401,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossAnger
   _gaugePerSecond: 0.5
-  _gaugeDecayPerSecond: 0.1
+  _gaugeDecayPerSecond: 0
   _lanternsPerLevel: 2
   _fillDuringEntrance: 0
 --- !u!114 &7400000012

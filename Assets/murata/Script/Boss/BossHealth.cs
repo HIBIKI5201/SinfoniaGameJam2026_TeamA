@@ -10,6 +10,28 @@ public class BossHealth : MonoBehaviour, IDamageable
     // 弾 1 発 10〜20 ダメージ、0.3 秒に 1 発なので、1200 なら 20〜40 秒くらい
     [SerializeField] private int _maxHp = 1200;
 
+    [Header("ダメージの数字")]
+    [Tooltip("弾が当たったときに、与えたダメージの数字を浮かべるか")]
+    [SerializeField] private bool _showDamagePopup = true;
+
+    [Tooltip("数字を出す位置を、ボスの中心からどれだけばらつかせるか（横・縦）")]
+    [SerializeField] private Vector2 _popupSpread = new Vector2(1.2f, 0.8f);
+
+    [Tooltip("ふつうのダメージの数字の色")]
+    [SerializeField] private Color _popupColor = new Color(1f, 1f, 1f, 1f);
+
+    [Tooltip("ふつうのダメージの数字の大きさ")]
+    [SerializeField] private float _popupFontSize = 4f;
+
+    [Tooltip("近距離の倍率がこれ以上なら「強い一撃」として、数字を大きく色を変える")]
+    [SerializeField] private float _strongHitMultiplier = 1.5f;
+
+    [Tooltip("強い一撃の数字の色")]
+    [SerializeField] private Color _strongPopupColor = new Color(1f, 0.7f, 0.2f, 1f);
+
+    [Tooltip("強い一撃の数字の大きさ")]
+    [SerializeField] private float _strongPopupFontSize = 6f;
+
     // 提灯が全部消えたあとに残る HP（仕様書の「0 本：ほぼ闇。頼りは自機と弾の光」の段階）
     // 最大 HP からこれを引いた分を提灯の数で等分する。0 にすると、最後の提灯が消えると同時に倒れる
     [SerializeField] private int _darkPhaseHp = 200;
@@ -93,12 +115,35 @@ public class BossHealth : MonoBehaviour, IDamageable
         Hp = Mathf.Max(0, Hp - finalDamage);
         HpChanged?.Invoke(Hp, _maxHp);
 
+        if (_showDamagePopup)
+        {
+            ShowDamagePopup(finalDamage, multiplier);
+        }
+
         UpdateLanterns();
 
         if (Hp <= 0)
         {
             Defeat();
         }
+    }
+
+    /// <summary>
+    /// ボスの体のあたりに、与えたダメージの数字を出す。近くから当てた強い一撃は大きく色を変える。
+    /// </summary>
+    private void ShowDamagePopup(int damage, float multiplier)
+    {
+        Vector3 offset = new Vector3(
+            UnityEngine.Random.Range(-_popupSpread.x, _popupSpread.x),
+            UnityEngine.Random.Range(-_popupSpread.y, _popupSpread.y),
+            0f);
+
+        bool isStrong = multiplier >= _strongHitMultiplier;
+        DamagePopup.Spawn(
+            transform.position + offset,
+            damage,
+            isStrong ? _strongPopupColor : _popupColor,
+            isStrong ? _strongPopupFontSize : _popupFontSize);
     }
 
     // 提灯が全部消えたあとに残る HP（最大 HP より大きくならないようにした値）
@@ -137,6 +182,11 @@ public class BossHealth : MonoBehaviour, IDamageable
 
             LumenSound.PlaySe(SeType.BossLanternOff);
             LanternLost?.Invoke(LitLanternCount);
+
+            // 提灯が消えた手応え：画面を揺らし、一瞬止め、提灯の場所で光を弾けさせる
+            GameFeel.Shake(0.25f, 0.35f);
+            GameFeel.HitStop(0.08f);
+            if (_lanterns[index] != null) GameFeel.Burst(_lanterns[index].transform.position, new Color(1f, 0.6f, 0.2f, 1f));
         }
     }
 
@@ -155,6 +205,8 @@ public class BossHealth : MonoBehaviour, IDamageable
 
         Defeated?.Invoke();
         LumenSound.PlaySe(SeType.BossDefeated);
+        // 倒した手応え：大きく揺らす
+        GameFeel.Shake(0.45f, 0.7f);
 
         // 撃破の演出が終わってから、ほかの機能に知らせる
         // GameFlowController は知らせを受けるとすぐ時間を止めるので、演出はその前に流しきる

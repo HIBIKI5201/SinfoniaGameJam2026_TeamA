@@ -12,7 +12,7 @@ public class EnemyLightSensor : MonoBehaviour
     [SerializeField] private Collider2D _body;
 
     [Tooltip("弾の光に入ったとき、すぐ足すゲージの量（ゲージは 100 で満タン）")]
-    [SerializeField] private float _bulletNoticeAmount = 15f;
+    [SerializeField] private float _bulletNoticeAmount = 10f;
 
     private EnemyAwearness _awareness;
 
