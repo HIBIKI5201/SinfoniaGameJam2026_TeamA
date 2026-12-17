@@ -29,6 +29,11 @@ public class PlayerLightController : MonoBehaviour
     /// </summary>
     public float Radius => _light.pointLightOuterRadius;
 
+    /// <summary>
+    /// ライトが扇形（360 度より狭い）かを取得する。
+    /// </summary>
+    public bool IsCone => _light.pointLightOuterAngle < 359.9f;
+
     // ライトがついているか
     public bool IsOn { get; private set; }
 
