@@ -23,7 +23,7 @@ public class BossHealth : MonoBehaviour, IDamageable
     // いちばん近いときのダメージ倍率
     [SerializeField] private float _maxMultiplier = 2f;
 
-    // 倒れてから消えるまでの秒数（「ボス撃破の演出」を作るまでの仮）
+    // 倒れてから消えるまでの秒数（BossDefeatEffect が付いていないときだけ使う）
     [SerializeField] private float _destroyDelay = 0.5f;
 
     // 登場中はダメージを受けないようにするため
@@ -154,11 +154,26 @@ public class BossHealth : MonoBehaviour, IDamageable
         }
 
         Defeated?.Invoke();
+        LumenSound.PlaySe(SeType.BossDefeated);
 
-        // BGM を止める・タイムを止める・リザルトへ進む（BossSound・BossTimeScore・GameFlowController が受け取る）
+        // 撃破の演出が終わってから、ほかの機能に知らせる
+        // GameFlowController は知らせを受けるとすぐ時間を止めるので、演出はその前に流しきる
+        BossDefeatEffect effect = GetComponent<BossDefeatEffect>();
+        float wait = effect != null ? effect.Play() : _destroyDelay;
+        StartCoroutine(FinishDefeat(wait));
+    }
+
+    /// <summary>
+    /// 演出が終わるのを待ってから、ボスを倒した合図を出して消える。
+    /// </summary>
+    private System.Collections.IEnumerator FinishDefeat(float wait)
+    {
+        yield return new WaitForSeconds(wait);
+
+        // BGM を止める・タイムを止める・リザルトへ進む（SceneBgm・BossTimeScore・GameFlowController が受け取る）
         GameEvents.RaiseBossDefeated();
 
-        Destroy(gameObject, _destroyDelay);
+        Destroy(gameObject);
     }
 
     /// <summary>

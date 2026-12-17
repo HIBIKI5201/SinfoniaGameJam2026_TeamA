@@ -307,7 +307,7 @@ MonoBehaviour:
   m_Intensity: 0
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
-  m_ApplyToSortingLayers: 31b7a752e501fa2d
+  m_ApplyToSortingLayers: 31b7a7528193ca7ce501fa2dc3a14db9
   m_LightCookieSprite: {fileID: 0}
   m_DeprecatedPointLightCookieSprite: {fileID: 0}
   m_LightOrder: 0
@@ -669,7 +669,8 @@ MonoBehaviour:
   _startDistance: 300
   _scroll: {fileID: 69618787}
   _bossPrefab: {fileID: 7400000005, guid: 2adcf2157be44ff2af617dfaa374fad9, type: 3}
-  _bossStopOffsetX: 4.5
+  _bossStopOffsetX: 6
+  _bossStopOffsetY: 0
   _bossSpawnMargin: 5
 --- !u!4 &921008436
 Transform:
