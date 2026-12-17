@@ -14,7 +14,11 @@ public class EnemyAwearness : MonoBehaviour
     [SerializeField] float _gaugeSpeed = 50f;
     [Tooltip("一度「！」になったら、光から出ても「！」のままにするか（仕様書：見つかったら襲ってくる）")]
     [SerializeField] bool _stayAlerted = true;
+    [Tooltip("光から出てから、ゲージが減り始めるまでの秒数。そのあいだはゲージがそのまま残る")]
+    [SerializeField] float _decayDelay = 3f;
     bool _isPlayerInSight = false;
+    // 最後に光に入っていた（または弾の光で気づいた）ときからの秒数
+    float _timeSinceSeen = 0f;
     /// <summary>ゲージの割合(読み取り専用)</summary>
     public float GaugeNormalized => _alertGauge / 100f;
 
@@ -39,10 +43,16 @@ public class EnemyAwearness : MonoBehaviour
         if(_isPlayerInSight)
         {
             _alertGauge += _gaugeSpeed * Time.deltaTime;
+            _timeSinceSeen = 0f;
         }
         else
         {
-            _alertGauge -= _gaugeSpeed * 0.5f * Time.deltaTime;
+            // 光から出ても、しばらくはゲージを減らさない（Decay Delay 秒たったら減り始める）
+            _timeSinceSeen += Time.deltaTime;
+            if (_timeSinceSeen >= _decayDelay)
+            {
+                _alertGauge -= _gaugeSpeed * 0.5f * Time.deltaTime;
+            }
         }
         _alertGauge = Mathf.Clamp(_alertGauge, 0f, 100f);
 
@@ -91,6 +101,7 @@ public class EnemyAwearness : MonoBehaviour
 
         // 満タン（100）にはしない。満タンにするのは光に入り続けたときと ForceAlert だけ
         _alertGauge = Mathf.Min(_alertGauge + amount, 99f);
+        _timeSinceSeen = 0f;
         OnGaugeChanged?.Invoke(GaugeNormalized);
         SetState(AwarenessState.Suspicious);
     }
