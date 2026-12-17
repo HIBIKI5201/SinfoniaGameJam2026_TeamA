@@ -944,6 +944,7 @@ MonoBehaviour:
   _inactiveAngerLevelColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
   _levelUpShakeSeconds: 0.25
   _levelUpShakeAmplitude: 8
+  _showConnectionDiagnostics: 0
 --- !u!4 &476842136
 Transform:
   m_ObjectHideFlags: 0
@@ -1955,8 +1956,8 @@ RectTransform:
   - {fileID: 2102308282}
   - {fileID: 906441103}
   - {fileID: 1388701244}
-  - {fileID: 68548255}
   - {fileID: 140374404}
+  - {fileID: 68548255}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

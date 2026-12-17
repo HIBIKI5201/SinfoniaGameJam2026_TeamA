@@ -31,6 +31,12 @@ public class ScoreManager : MonoBehaviour
     /// <summary>連続キルの倍率が変わったときに呼ばれる。HUDが受け取る。</summary>
     public event Action<float> OnComboMultiplierChanged;
 
+    /// <summary>
+    /// 敵撃破で点数が入ったときに呼ばれる。スコアポップアップが受け取る。
+    /// 引数は、獲得点数、ステルスキルかどうか、ステルス倍率、連続キル倍率、敵が倒れた位置。
+    /// </summary>
+    public event Action<int, bool, float, float, Vector2> OnScoreAwarded;
+
     /// <summary>現在の合計スコア。</summary>
     public int Score => _score;
 
@@ -88,8 +94,6 @@ public class ScoreManager : MonoBehaviour
         _score += points;
         OnScoreChanged?.Invoke(_score);
 
-        // 確認用ログ。PRを出す前に消すこと。
-        Debug.Log($"現在のスコア: {_score}");
     }
 
     /// <summary>
@@ -136,6 +140,11 @@ public class ScoreManager : MonoBehaviour
         float stealthMultiplier = isStealth ? _stealthMultiplier : 1f;
         int points = Mathf.RoundToInt(baseScore * _comboMultiplier * stealthMultiplier);
         AddScore(points);
+
+        if (points > 0)
+        {
+            OnScoreAwarded?.Invoke(points, isStealth, stealthMultiplier, _comboMultiplier, position);
+        }
     }
 
     private int GetBaseScore(EnemyType type)

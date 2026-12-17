@@ -1,0 +1,276 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// 敵を倒した位置に獲得点数を表示し、上へ浮かせながら消す。
+/// Canvas上のUIとして描画するため、2Dライトが届かない暗闇でも見える。
+/// </summary>
+public class ScorePopupController : MonoBehaviour
+{
+    private const float FadeStartRatio = 0.55f;
+    private const float PopupWidth = 360f;
+    private const float PopupHeight = 96f;
+
+    [SerializeField] private ScoreManager _scoreManager;
+    [SerializeField] private Canvas _canvas;
+    [SerializeField] private RectTransform _popupParent;
+    [SerializeField] private TMP_FontAsset _fontAsset;
+    [SerializeField] private float _displaySeconds = 0.9f;
+    [SerializeField] private float _riseDistance = 72f;
+    [SerializeField] private Vector2 _screenOffset = new Vector2(0f, 42f);
+    [SerializeField] private float _fontSize = 38f;
+    [SerializeField] private Color _normalColor = new Color(0.85f, 0.98f, 1f, 1f);
+    [SerializeField] private Color _stealthColor = new Color(1f, 0.9f, 0.25f, 1f);
+    [SerializeField] private Color _comboColor = new Color(1f, 0.55f, 0.15f, 1f);
+
+    private void Awake()
+    {
+        if (_scoreManager == null)
+        {
+            Debug.LogError("ScorePopupControllerにScoreManagerが設定されていません。", this);
+            enabled = false;
+            return;
+        }
+
+        if (_canvas == null)
+        {
+            _canvas = GetComponentInParent<Canvas>();
+        }
+
+        if (_canvas == null)
+        {
+            Debug.LogError("ScorePopupControllerにCanvasが設定されていません。", this);
+            enabled = false;
+            return;
+        }
+
+        if (_popupParent == null)
+        {
+            _popupParent = _canvas.GetComponent<RectTransform>();
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (_scoreManager != null)
+        {
+            _scoreManager.OnScoreAwarded += OnScoreAwarded;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (_scoreManager != null)
+        {
+            _scoreManager.OnScoreAwarded -= OnScoreAwarded;
+        }
+    }
+
+    /// <summary>
+    /// 指定したワールド座標にスコアポップアップを表示する。
+    /// </summary>
+    /// <param name="points">獲得点数。</param>
+    /// <param name="isStealth">ステルスキルかどうか。</param>
+    /// <param name="stealthMultiplier">ステルスキルの倍率。</param>
+    /// <param name="comboMultiplier">連続キルの倍率。</param>
+    /// <param name="worldPosition">敵が倒れたワールド座標。</param>
+    public void ShowScorePopup(
+        int points,
+        bool isStealth,
+        float stealthMultiplier,
+        float comboMultiplier,
+        Vector2 worldPosition)
+    {
+        Camera eventCamera = GetEventCamera();
+        Vector2 screenPosition = RectTransformUtility.WorldToScreenPoint(eventCamera, worldPosition);
+
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                _popupParent,
+                screenPosition,
+                eventCamera,
+                out Vector2 localPosition))
+        {
+            return;
+        }
+
+        localPosition += _screenOffset;
+        localPosition = ClampToPopupParent(localPosition);
+
+        CreatePopup(
+            out RectTransform rectTransform,
+            out CanvasGroup canvasGroup,
+            out TextMeshProUGUI text);
+        text.text = CreatePopupText(points, isStealth, stealthMultiplier, comboMultiplier);
+        text.color = ChooseColor(isStealth, comboMultiplier);
+        rectTransform.anchoredPosition = localPosition;
+        rectTransform.SetAsLastSibling();
+        canvasGroup.alpha = 1f;
+
+        StartCoroutine(AnimatePopup(rectTransform, canvasGroup, localPosition));
+    }
+
+    private void OnScoreAwarded(
+        int points,
+        bool isStealth,
+        float stealthMultiplier,
+        float comboMultiplier,
+        Vector2 worldPosition)
+    {
+        ShowScorePopup(points, isStealth, stealthMultiplier, comboMultiplier, worldPosition);
+    }
+
+    private IEnumerator AnimatePopup(
+        RectTransform rectTransform,
+        CanvasGroup canvasGroup,
+        Vector2 startPosition)
+    {
+        float elapsedSeconds = 0f;
+
+        while (elapsedSeconds < _displaySeconds)
+        {
+            elapsedSeconds += Time.deltaTime;
+            float progress = _displaySeconds > 0f
+                ? Mathf.Clamp01(elapsedSeconds / _displaySeconds)
+                : 1f;
+
+            // 最初は速く、終わりに向けてゆっくり上がる動きにする。
+            float easedProgress = 1f - (1f - progress) * (1f - progress);
+            rectTransform.anchoredPosition =
+                startPosition + Vector2.up * (_riseDistance * easedProgress);
+            canvasGroup.alpha = progress < FadeStartRatio
+                ? 1f
+                : 1f - (progress - FadeStartRatio) / (1f - FadeStartRatio);
+
+            yield return null;
+        }
+
+        Destroy(rectTransform.gameObject);
+    }
+
+    private Camera GetEventCamera()
+    {
+        if (_canvas.renderMode == RenderMode.ScreenSpaceOverlay)
+        {
+            return null;
+        }
+
+        return _canvas.worldCamera != null ? _canvas.worldCamera : Camera.main;
+    }
+
+    private Vector2 ClampToPopupParent(Vector2 localPosition)
+    {
+        Rect parentRect = _popupParent.rect;
+
+        // 親が全画面でない場合は、無理に端へ寄せず敵の位置を優先する。
+        if (parentRect.width > PopupWidth)
+        {
+            localPosition.x = Mathf.Clamp(
+                localPosition.x,
+                parentRect.xMin + PopupWidth * 0.5f,
+                parentRect.xMax - PopupWidth * 0.5f);
+        }
+
+        if (parentRect.height > PopupHeight)
+        {
+            localPosition.y = Mathf.Clamp(
+                localPosition.y,
+                parentRect.yMin + PopupHeight * 0.5f,
+                parentRect.yMax - PopupHeight * 0.5f);
+        }
+
+        return localPosition;
+    }
+
+    private void CreatePopup(
+        out RectTransform rectTransform,
+        out CanvasGroup canvasGroup,
+        out TextMeshProUGUI text)
+    {
+        GameObject popupObject = new GameObject(
+            "ScorePopup",
+            typeof(RectTransform),
+            typeof(CanvasGroup),
+            typeof(TextMeshProUGUI),
+            typeof(Shadow));
+
+        rectTransform = popupObject.GetComponent<RectTransform>();
+        rectTransform.SetParent(_popupParent, false);
+        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        rectTransform.sizeDelta = new Vector2(PopupWidth, PopupHeight);
+
+        text = popupObject.GetComponent<TextMeshProUGUI>();
+        if (_fontAsset != null)
+        {
+            text.font = _fontAsset;
+        }
+
+        text.fontSize = _fontSize;
+        text.fontStyle = FontStyles.Bold;
+        text.alignment = TextAlignmentOptions.Center;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.raycastTarget = false;
+
+        // 暗い背景でも文字の輪郭が分かるよう、黒い影を付ける。
+        Shadow shadow = popupObject.GetComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        shadow.effectDistance = new Vector2(2f, -2f);
+        shadow.useGraphicAlpha = true;
+
+        canvasGroup = popupObject.GetComponent<CanvasGroup>();
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+    }
+
+    private string CreatePopupText(
+        int points,
+        bool isStealth,
+        float stealthMultiplier,
+        float comboMultiplier)
+    {
+        string label = string.Empty;
+
+        if (isStealth)
+        {
+            label = $"STEALTH ×{FormatMultiplier(stealthMultiplier)}";
+        }
+
+        if (comboMultiplier > 1.01f)
+        {
+            if (label.Length > 0)
+            {
+                label += "  ";
+            }
+
+            label += $"COMBO ×{FormatMultiplier(comboMultiplier)}";
+        }
+
+        string text = $"<b>+{points}</b>";
+        if (label.Length > 0)
+        {
+            text += $"\n<size=65%>{label}</size>";
+        }
+
+        return text;
+    }
+
+    private Color ChooseColor(bool isStealth, float comboMultiplier)
+    {
+        if (isStealth)
+        {
+            return _stealthColor;
+        }
+
+        return comboMultiplier > 1.01f ? _comboColor : _normalColor;
+    }
+
+    private string FormatMultiplier(float multiplier)
+    {
+        return Mathf.Approximately(multiplier, Mathf.Round(multiplier))
+            ? Mathf.RoundToInt(multiplier).ToString()
+            : multiplier.ToString("0.0");
+    }
+}
