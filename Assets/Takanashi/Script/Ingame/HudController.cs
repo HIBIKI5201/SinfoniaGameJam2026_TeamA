@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// プレイ中の残機・合計スコア・連続キル倍率を表示し、
@@ -18,7 +17,7 @@ public class HudController : MonoBehaviour
     [SerializeField] private TMP_Text _comboMultiplierText;
     [SerializeField] private TMP_Text _timeText;
     [SerializeField] private GameObject _timeRoot;
-    [SerializeField] private Image[] _lifeIcons;
+    [SerializeField] private TMP_Text _livesText;
     [SerializeField] private int _initialLives = 3;
 
     private int _currentLives;
@@ -28,20 +27,14 @@ public class HudController : MonoBehaviour
     private void Awake()
     {
         if (_scoreManager == null || _bossTimeScore == null || _scoreText == null ||
-            _comboMultiplierText == null || _timeText == null ||
-            _lifeIcons == null || _lifeIcons.Length == 0)
+            _comboMultiplierText == null || _timeText == null || _livesText == null)
         {
             Debug.LogError("HudControllerの参照がInspectorで設定されていません。", this);
             enabled = false;
             return;
         }
 
-        if (_initialLives > _lifeIcons.Length)
-        {
-            Debug.LogError("初期残機が残機アイコンの数より多く設定されています。", this);
-        }
-
-        _currentLives = Mathf.Clamp(_initialLives, 0, _lifeIcons.Length);
+        _currentLives = Mathf.Max(_initialLives, 0);
 
         if (_timeRoot != null &&
             (_timeRoot == gameObject || transform.IsChildOf(_timeRoot.transform)))
@@ -132,7 +125,7 @@ public class HudController : MonoBehaviour
     {
         // ScoreManagerから受け取る値は、敵撃破分とボスのタイムボーナスを
         // 合わせた現在の合計スコアである。
-        _scoreText.text = totalScore.ToString();
+        _scoreText.text = "Score: " + totalScore.ToString();
     }
 
     private void RefreshComboMultiplier(float multiplier)
@@ -187,12 +180,7 @@ public class HudController : MonoBehaviour
 
     private void RefreshLives()
     {
-        for (int i = 0; i < _lifeIcons.Length; i++)
-        {
-            if (_lifeIcons[i] != null)
-            {
-                _lifeIcons[i].gameObject.SetActive(i < _currentLives);
-            }
-        }
+        // 残機アイコンを並べる代わりに、「×3」のように数字で表示する。
+        _livesText.text = $"×{_currentLives}";
     }
 }
