@@ -12,6 +12,8 @@ public class EnemyAwearness : MonoBehaviour
     [Header("ゲージ設定")]
     [SerializeField] float _alertGauge = 0f;
     [SerializeField] float _gaugeSpeed = 50f;
+    [Tooltip("一度「！」になったら、光から出ても「！」のままにするか（仕様書：見つかったら襲ってくる）")]
+    [SerializeField] bool _stayAlerted = true;
     bool _isPlayerInSight = false;
     /// <summary>ゲージの割合(読み取り専用)</summary>
     public float GaugeNormalized => _alertGauge / 100f;
@@ -29,6 +31,9 @@ public class EnemyAwearness : MonoBehaviour
     }
     void Update()
     {
+        // 一度見つけたら、もう戻らない
+        if (_stayAlerted && _state == AwarenessState.Alerted) return;
+
         float prevGauge = _alertGauge;
 
         if(_isPlayerInSight)
@@ -75,6 +80,31 @@ public class EnemyAwearness : MonoBehaviour
     public void SetPlayerInSight(bool inSight)
     {
         _isPlayerInSight = inSight;
+    }
+
+    /// <summary>
+    /// ゲージを少しだけ足す（弾の光に入ったとき、すぐ「？」にするため）。「！」にはしない。
+    /// </summary>
+    public void Notice(float amount)
+    {
+        if (_state == AwarenessState.Alerted || amount <= 0f) return;
+
+        // 満タン（100）にはしない。満タンにするのは光に入り続けたときと ForceAlert だけ
+        _alertGauge = Mathf.Min(_alertGauge + amount, 99f);
+        OnGaugeChanged?.Invoke(GaugeNormalized);
+        SetState(AwarenessState.Suspicious);
+    }
+
+    /// <summary>
+    /// ゲージを飛ばして、すぐ「！」にする（チョウチンアンコウの提灯の光に自機が入ったとき）。
+    /// </summary>
+    public void ForceAlert()
+    {
+        if (_state == AwarenessState.Alerted) return;
+
+        _alertGauge = 100f;
+        OnGaugeChanged?.Invoke(GaugeNormalized);
+        SetState(AwarenessState.Alerted);
     }
 
 }
