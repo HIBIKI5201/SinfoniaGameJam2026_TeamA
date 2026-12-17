@@ -14,6 +14,8 @@ public class EnemyTakeDamage : MonoBehaviour, IDamageable
     [SerializeField] float _maxBonusRange = 10f;
     [Tooltip("近づいたときのダメージ倍率")]
     [SerializeField] float _maxMultipiler = 2f;
+    [Tooltip("「！」になる前（気づかれる前）に当てた弾のダメージ倍率。不意打ち。1 なら変わらない")]
+    [SerializeField] float _sneakMultiplier = 1f;
 
     // 気づき具合（！になる前に倒したかを調べるため）。なければいつもステルスキル扱い
     EnemyAwearness _awareness;
@@ -45,6 +47,9 @@ public class EnemyTakeDamage : MonoBehaviour, IDamageable
         // 距離が近いほどダメージが上がる
         float closeness = Mathf.Clamp01(1f - (distance / _maxBonusRange));
         float multipiler = Mathf.Lerp(1f, _maxMultipiler, closeness);
+        // 気づかれる前の弾は、不意打ちで強くなる
+        bool isSneak = _awareness != null && _awareness.CurrentState != AwarenessState.Alerted;
+        if (isSneak) multipiler *= _sneakMultiplier;
         int finalDamage = Mathf.RoundToInt(damage * multipiler);
 
         _hp -= finalDamage;

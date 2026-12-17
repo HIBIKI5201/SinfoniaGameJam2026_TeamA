@@ -183,6 +183,7 @@ MonoBehaviour:
   _alertGauge: 0
   _gaugeSpeed: 50
   _stayAlerted: 1
+  _decayDelay: 3
   OnStateChange:
     m_PersistentCalls:
       m_Calls: []
@@ -216,9 +217,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyTakeDamage
   _type: 0
-  _hp: 1
+  _hp: 20
   _maxBonusRange: 10
   _maxMultipiler: 2
+  _sneakMultiplier: 1
 --- !u!114 &7800000009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -236,6 +238,8 @@ MonoBehaviour:
   _wavePeriod: 1.6
   _rushSpeed: 7
   _rushAccelTime: 0.15
+  _turnSpeed: 100
+  _homingTime: 3
   _faceRushDirection: 1
   _offscreenMargin: 2
 --- !u!114 &7800000010
