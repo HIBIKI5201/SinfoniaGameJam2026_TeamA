@@ -53,6 +53,7 @@ MonoBehaviour:
   _hitLayers:
     serializedVersion: 2
     m_Bits: 64
+  _maxDistance: 8
 --- !u!212 &4343340440499677883
 SpriteRenderer:
   serializedVersion: 2
@@ -222,6 +223,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightArea
   _kind: 1
+  _matchLightRadius: 1
+  _buildConeCollider: 0
+  _coneSegments: 8
 --- !u!114 &7971805437544556604
 MonoBehaviour:
   m_ObjectHideFlags: 0

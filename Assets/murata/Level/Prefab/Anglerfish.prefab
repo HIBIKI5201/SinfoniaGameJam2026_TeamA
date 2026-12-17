@@ -181,6 +181,7 @@ MonoBehaviour:
   _alertGauge: 0
   _gaugeSpeed: 50
   _stayAlerted: 1
+  _decayDelay: 3
   OnStateChange:
     m_PersistentCalls:
       m_Calls: []
@@ -217,6 +218,7 @@ MonoBehaviour:
   _hp: 150
   _maxBonusRange: 10
   _maxMultipiler: 2
+  _sneakMultiplier: 5
 --- !u!114 &7700000009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -447,6 +449,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightArea
   _kind: 2
+  _matchLightRadius: 1
+  _buildConeCollider: 0
+  _coneSegments: 8
 --- !u!114 &7700000025
 MonoBehaviour:
   m_ObjectHideFlags: 0
