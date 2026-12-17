@@ -18,6 +18,11 @@ public class HudController : MonoBehaviour
     [SerializeField] private TMP_Text _timeText;
     [SerializeField] private GameObject _timeRoot;
     [SerializeField] private TMP_Text _livesText;
+
+    [Tooltip("残機を読む自機。空ならシーンから自動で探す。自機の Initial Lives を変えると、表示もそれに合わせて変わる")]
+    [SerializeField] private PlayerLife _playerLife;
+
+    [Tooltip("自機が見つからなかったときだけ使う残機の初期値")]
     [SerializeField] private int _initialLives = 3;
 
     private int _currentLives;
@@ -77,6 +82,16 @@ public class HudController : MonoBehaviour
         // 購読前に決まっていた初期値も、開始時に一度だけ表示へ反映する。
         RefreshScore(_scoreManager.Score);
         RefreshComboMultiplier(_scoreManager.ComboMultiplier);
+
+        // 自機の残機（Initial Lives）を初期値にする。自機の Awake で決まった後なので、ここで読む
+        if (_playerLife == null)
+        {
+            _playerLife = FindAnyObjectByType<PlayerLife>();
+        }
+        if (_playerLife != null)
+        {
+            _currentLives = _playerLife.CurrentLives;
+        }
         RefreshLives();
         SetBossTimeVisible(_bossTimeScore.HasStarted);
     }
