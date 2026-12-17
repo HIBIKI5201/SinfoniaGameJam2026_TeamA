@@ -53,7 +53,7 @@ MonoBehaviour:
   _hitLayers:
     serializedVersion: 2
     m_Bits: 64
-  _maxDistance: 8
+  _maxDistance: 10
 --- !u!212 &4343340440499677883
 SpriteRenderer:
   serializedVersion: 2

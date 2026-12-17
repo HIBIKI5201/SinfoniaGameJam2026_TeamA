@@ -93,6 +93,8 @@ public class PlayerBullet : MonoBehaviour
         _hasHit = true;
         target.TakeDamage(_damage, _shotFrom);
         LumenSound.PlaySe(SeType.Hit);
+        // 当たったところを一瞬光らせる（爽快感）
+        GameFeel.HitSpark(transform.position);
         Destroy(gameObject);
     }
 }

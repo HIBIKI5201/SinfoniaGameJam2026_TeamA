@@ -179,7 +179,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAwearness
   _state: 0
   _alertGauge: 0
-  _gaugeSpeed: 50
+  _gaugeSpeed: 33
   _stayAlerted: 1
   _decayDelay: 3
   OnStateChange:
@@ -201,7 +201,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyLightSensor
   _body: {fileID: 7700000005}
-  _bulletNoticeAmount: 15
+  _bulletNoticeAmount: 10
 --- !u!114 &7700000008
 MonoBehaviour:
   m_ObjectHideFlags: 0
