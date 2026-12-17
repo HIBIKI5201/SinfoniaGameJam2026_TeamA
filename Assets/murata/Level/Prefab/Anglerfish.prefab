@@ -20,7 +20,7 @@ GameObject:
   - component: {fileID: 7700000011}
   - component: {fileID: 7700000012}
   - component: {fileID: 7700000013}
-  - component: {fileID: 7700000014}
+  - component: {fileID: 5823917460138274651}
   m_Layer: 6
   m_Name: Anglerfish
   m_TagString: Untagged
@@ -95,7 +95,7 @@ SpriteRenderer:
   m_MaskInteraction: 0
   m_Sprite: {fileID: 5625380413679900847, guid: a29bd5b0137c37f4c9c9d7560e2bd1d0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -313,7 +313,7 @@ MonoBehaviour:
   _lineMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   _sortingLayerName: Effect
   _sortingOrder: 10
---- !u!114 &7700000014
+--- !u!114 &5823917460138274651
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -362,7 +362,7 @@ Transform:
   m_GameObject: {fileID: 7700000020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.59, y: 0.56, z: 0}
+  m_LocalPosition: {x: -0.72, y: 0.63, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

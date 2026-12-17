@@ -20,6 +20,12 @@ public class BossStatusHudController : MonoBehaviour
     [SerializeField] private Image[] _angerLevelImages;
     [SerializeField] private Color _activeAngerLevelColor = Color.red;
     [SerializeField] private Color _inactiveAngerLevelColor = new Color(0.25f, 0.25f, 0.25f, 1f);
+
+    [Tooltip("怒りレベルに届いているときの絵。空なら絵は替えず、色だけ変える")]
+    [SerializeField] private Sprite _activeAngerLevelSprite;
+
+    [Tooltip("怒りレベルに届いていないときの絵。空なら絵は替えず、色だけ変える")]
+    [SerializeField] private Sprite _inactiveAngerLevelSprite;
     [SerializeField] private float _levelUpShakeSeconds = 0.25f;
     [SerializeField] private float _levelUpShakeAmplitude = 8f;
 
@@ -403,9 +409,18 @@ public class BossStatusHudController : MonoBehaviour
     {
         for (int i = 0; i < _angerLevelImages.Length; i++)
         {
-            _angerLevelImages[i].color = i < _currentAngerLevel
+            bool isActive = i < _currentAngerLevel;
+            _angerLevelImages[i].color = isActive
                 ? _activeAngerLevelColor
                 : _inactiveAngerLevelColor;
+
+            // 光っている絵と空の絵が両方あれば、レベルに合わせて絵も切り替える
+            if (_activeAngerLevelSprite != null && _inactiveAngerLevelSprite != null)
+            {
+                _angerLevelImages[i].sprite = isActive
+                    ? _activeAngerLevelSprite
+                    : _inactiveAngerLevelSprite;
+            }
         }
     }
 

@@ -38,6 +38,10 @@ public class GlowDecoy : MonoBehaviour
     [Tooltip("泳ぐ向きを上下に少しぶらす角度（度）")]
     [SerializeField] private float _swimAngleRange = 20f;
 
+    [Header("止まらずに泳ぐ（0 なら使わない）")]
+    [Tooltip("左へ一定の速さで泳ぎ続ける速さ。スケルトンフィッシュの Swim Speed と同じにすると見分けがつかなくなる。0 より大きいと、上の「泳ぐ」は使わない")]
+    [SerializeField] private float _steadySwimSpeed = 0f;
+
     // 揺れと明滅を個体ごとにずらすための値
     private float _bobOffset;
     private float _blinkOffset;
@@ -83,7 +87,14 @@ public class GlowDecoy : MonoBehaviour
         color.a = _baseColor.a * Mathf.Lerp(_minAlpha, 1f, wave);
         _glow.color = color;
 
-        if (_swimSpeed > 0f) Swim();
+        if (_steadySwimSpeed > 0f)
+        {
+            transform.position += Vector3.left * _steadySwimSpeed * Time.deltaTime;
+        }
+        else if (_swimSpeed > 0f)
+        {
+            Swim();
+        }
     }
 
     /// <summary>

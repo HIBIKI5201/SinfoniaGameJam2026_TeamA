@@ -47,14 +47,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GlowDecoy
   _glow: {fileID: 7910000012}
-  _bobHeight: 0.06
-  _bobPerSecond: 0.5
-  _minAlpha: 0.75
+  _bobHeight: 0.12
+  _bobPerSecond: 0.625
+  _minAlpha: 1
   _blinkPerSecond: 0.3
   _swimSpeed: 1.2
   _swimTime: 1.2
   _restTime: 1.5
   _swimAngleRange: 20
+  _steadySwimSpeed: 0.6
 --- !u!114 &7910000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
