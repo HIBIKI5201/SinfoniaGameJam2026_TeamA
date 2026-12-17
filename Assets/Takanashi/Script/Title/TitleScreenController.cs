@@ -13,6 +13,9 @@ public class TitleScreenController : MonoBehaviour
     [SerializeField] private Button _settingsButton;
     [SerializeField] private Button _quitButton;
     [SerializeField] private GameObject _settingsPanel;
+
+    // 設定項目がまだない場合は空欄でよい。そのときは「とじる」ボタンが最初に選ばれる。
+    // 音量スライダーなどを追加したら、一番上の項目をここに入れる。
     [SerializeField] private Selectable _settingsFirstSelectable;
     [SerializeField] private Button _settingsCloseButton;
     [SerializeField] private string _stageSelectSceneName;
@@ -23,8 +26,7 @@ public class TitleScreenController : MonoBehaviour
     private void Awake()
     {
         if (_startButton == null || _settingsButton == null || _quitButton == null ||
-            _settingsPanel == null || _settingsFirstSelectable == null ||
-            _settingsCloseButton == null ||
+            _settingsPanel == null || _settingsCloseButton == null ||
             string.IsNullOrWhiteSpace(_stageSelectSceneName))
         {
             Debug.LogError("TitleScreenControllerの参照または遷移先シーン名がInspectorで設定されていません。", this);
@@ -58,7 +60,7 @@ public class TitleScreenController : MonoBehaviour
         if (EventSystem.current.currentSelectedGameObject == null)
         {
             Selectable selectable = _isSettingsOpen
-                ? _settingsFirstSelectable
+                ? GetSettingsFirstSelectable()
                 : _startButton;
             selectable.Select();
         }
@@ -106,7 +108,7 @@ public class TitleScreenController : MonoBehaviour
 
         // 設定を開いている間は、後ろのタイトルボタンを選べないようにする。
         SetMainButtonsInteractable(false);
-        _settingsFirstSelectable.Select();
+        GetSettingsFirstSelectable().Select();
     }
 
     private void OnSettingsCloseButtonClicked()
@@ -122,6 +124,14 @@ public class TitleScreenController : MonoBehaviour
     private void OnQuitButtonClicked()
     {
         Application.Quit();
+    }
+
+    private Selectable GetSettingsFirstSelectable()
+    {
+        // 最初に選ぶUIが指定されていなければ、「とじる」ボタンを選ぶ。
+        return _settingsFirstSelectable != null
+            ? _settingsFirstSelectable
+            : _settingsCloseButton;
     }
 
     private void ConfigureButtonNavigation()
