@@ -10,7 +10,7 @@ using UnityEngine.UI;
 public class ScorePopupController : MonoBehaviour
 {
     private const float FadeStartRatio = 0.55f;
-    private const float PopupWidth = 360f;
+    private const float PopupWidth = 560f;
     private const float PopupHeight = 96f;
 
     [SerializeField] private ScoreManager _scoreManager;
@@ -24,6 +24,7 @@ public class ScorePopupController : MonoBehaviour
     [SerializeField] private Color _normalColor = new Color(0.85f, 0.98f, 1f, 1f);
     [SerializeField] private Color _stealthColor = new Color(1f, 0.9f, 0.25f, 1f);
     [SerializeField] private Color _comboColor = new Color(1f, 0.55f, 0.15f, 1f);
+    [SerializeField] private Color _closeColor = new Color(0.45f, 1f, 0.65f, 1f);
 
     private void Awake()
     {
@@ -75,12 +76,14 @@ public class ScorePopupController : MonoBehaviour
     /// <param name="isStealth">ステルスキルかどうか。</param>
     /// <param name="stealthMultiplier">ステルスキルの倍率。</param>
     /// <param name="comboMultiplier">連続キルの倍率。</param>
+    /// <param name="closeBonusScore">近距離ボーナス点。</param>
     /// <param name="worldPosition">敵が倒れたワールド座標。</param>
     public void ShowScorePopup(
         int points,
         bool isStealth,
         float stealthMultiplier,
         float comboMultiplier,
+        int closeBonusScore,
         Vector2 worldPosition)
     {
         Camera eventCamera = GetEventCamera();
@@ -102,8 +105,13 @@ public class ScorePopupController : MonoBehaviour
             out RectTransform rectTransform,
             out CanvasGroup canvasGroup,
             out TextMeshProUGUI text);
-        text.text = CreatePopupText(points, isStealth, stealthMultiplier, comboMultiplier);
-        text.color = ChooseColor(isStealth, comboMultiplier);
+        text.text = CreatePopupText(
+            points,
+            isStealth,
+            stealthMultiplier,
+            comboMultiplier,
+            closeBonusScore);
+        text.color = ChooseColor(isStealth, comboMultiplier, closeBonusScore);
         rectTransform.anchoredPosition = localPosition;
         rectTransform.SetAsLastSibling();
         canvasGroup.alpha = 1f;
@@ -116,9 +124,16 @@ public class ScorePopupController : MonoBehaviour
         bool isStealth,
         float stealthMultiplier,
         float comboMultiplier,
+        int closeBonusScore,
         Vector2 worldPosition)
     {
-        ShowScorePopup(points, isStealth, stealthMultiplier, comboMultiplier, worldPosition);
+        ShowScorePopup(
+            points,
+            isStealth,
+            stealthMultiplier,
+            comboMultiplier,
+            closeBonusScore,
+            worldPosition);
     }
 
     private IEnumerator AnimatePopup(
@@ -229,7 +244,8 @@ public class ScorePopupController : MonoBehaviour
         int points,
         bool isStealth,
         float stealthMultiplier,
-        float comboMultiplier)
+        float comboMultiplier,
+        int closeBonusScore)
     {
         string label = string.Empty;
 
@@ -248,6 +264,16 @@ public class ScorePopupController : MonoBehaviour
             label += $"COMBO ×{FormatMultiplier(comboMultiplier)}";
         }
 
+        if (closeBonusScore > 0)
+        {
+            if (label.Length > 0)
+            {
+                label += "  ";
+            }
+
+            label += $"CLOSE +{closeBonusScore}";
+        }
+
         string text = $"<b>+{points}</b>";
         if (label.Length > 0)
         {
@@ -257,14 +283,19 @@ public class ScorePopupController : MonoBehaviour
         return text;
     }
 
-    private Color ChooseColor(bool isStealth, float comboMultiplier)
+    private Color ChooseColor(bool isStealth, float comboMultiplier, int closeBonusScore)
     {
         if (isStealth)
         {
             return _stealthColor;
         }
 
-        return comboMultiplier > 1.01f ? _comboColor : _normalColor;
+        if (comboMultiplier > 1.01f)
+        {
+            return _comboColor;
+        }
+
+        return closeBonusScore > 0 ? _closeColor : _normalColor;
     }
 
     private string FormatMultiplier(float multiplier)
