@@ -67,6 +67,14 @@ public class SkeletonSwim : MonoBehaviour
     }
 
     /// <summary>
+    /// 上下の波打ちの始まりをそろえる（隊列で出すとき、EnemyFormation が呼ぶ）。0〜1 で 1 往復分。
+    /// </summary>
+    public void SetWavePhase(float phase)
+    {
+        _time = phase * _wavePeriod;
+    }
+
+    /// <summary>
     /// 状態に合わせて速さを決める。
     /// </summary>
     private void FixedUpdate()

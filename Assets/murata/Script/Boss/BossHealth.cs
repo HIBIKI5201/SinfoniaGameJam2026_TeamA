@@ -10,6 +10,10 @@ public class BossHealth : MonoBehaviour, IDamageable
     // 弾 1 発 10〜20 ダメージ、0.3 秒に 1 発なので、1200 なら 20〜40 秒くらい
     [SerializeField] private int _maxHp = 1200;
 
+    [Header("不意打ち")]
+    [Tooltip("暗闇に潜っていて、まだ「！」になっていないときに当てたダメージの倍率（BossStealthCycle が付いているときだけ）")]
+    [SerializeField] private float _sneakMultiplier = 3f;
+
     [Header("ダメージの数字")]
     [Tooltip("弾が当たったときに、与えたダメージの数字を浮かべるか")]
     [SerializeField] private bool _showDamagePopup = true;
@@ -51,6 +55,9 @@ public class BossHealth : MonoBehaviour, IDamageable
     // 登場中はダメージを受けないようにするため
     private BossEntrance _entrance;
 
+    // 暗闇に潜る・見つかる・暴れるの流れ（なくてもよい。あれば不意打ちで大ダメージになる）
+    private BossStealthCycle _stealth;
+
     // 今の HP
     public int Hp { get; private set; }
 
@@ -85,6 +92,7 @@ public class BossHealth : MonoBehaviour, IDamageable
     private void Awake()
     {
         _entrance = GetComponent<BossEntrance>();
+        _stealth = GetComponent<BossStealthCycle>();
 
         Hp = _maxHp;
         LitLanternCount = _lanterns.Length;
@@ -110,6 +118,11 @@ public class BossHealth : MonoBehaviour, IDamageable
         float distance = Vector2.Distance(from, transform.position);
         float closeness = Mathf.Clamp01(1f - (distance / _maxBonusRange));
         float multiplier = Mathf.Lerp(1f, _maxMultiplier, closeness);
+
+        // 暗闇に潜っていて気づかれていないときに当てたら、不意打ちで大ダメージ
+        bool isSneak = _stealth != null && _stealth.IsUnaware;
+        if (isSneak) multiplier *= _sneakMultiplier;
+
         int finalDamage = Mathf.Max(1, Mathf.RoundToInt(damage * multiplier));
 
         Hp = Mathf.Max(0, Hp - finalDamage);
@@ -119,6 +132,9 @@ public class BossHealth : MonoBehaviour, IDamageable
         {
             ShowDamagePopup(finalDamage, multiplier);
         }
+
+        // 撃たれたことをボスに気づかせる（潜っている途中なら、そこで見つかって暴れ出す）
+        if (_stealth != null) _stealth.OnHit(isSneak);
 
         UpdateLanterns();
 

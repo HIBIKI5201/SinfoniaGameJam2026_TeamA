@@ -31,6 +31,9 @@ public class BossMinionSpawner : MonoBehaviour
     [Tooltip("ボスの中心から上下にこの距離までは出さない（ボスの体と重ならないように。マス）")]
     [SerializeField] private float _avoidBossHalfHeight = 3.2f;
 
+    [Tooltip("雑魚を左へ流す速さ（1 秒に何マス）。ボス戦はスクロールが止まるので、その代わり。道中のスクロールと同じ 2 にすると道中と同じ見え方になる")]
+    [SerializeField] private float _minionDriftSpeed = 2f;
+
     private BossHealth _health;
     private BossEntrance _entrance;
     private Camera _camera;
@@ -118,6 +121,13 @@ public class BossMinionSpawner : MonoBehaviour
 
         GameObject minion = Instantiate(prefab, new Vector3(x, y, 0f), Quaternion.identity);
         _minions.Add(minion);
+
+        // スクロールが止まっていても、道中と同じように左へ流れてくるようにする
+        if (_minionDriftSpeed > 0f)
+        {
+            BossMinionDrift drift = minion.AddComponent<BossMinionDrift>();
+            drift.Speed = _minionDriftSpeed;
+        }
     }
 
     /// <summary>

@@ -118,6 +118,16 @@ public class GameFeel : MonoBehaviour
     }
 
     /// <summary>
+    /// ライトに関係なく光って見える、ふちがぼけた白い丸の絵（ボスの目の光などに使う）。
+    /// </summary>
+    public static Sprite SoftCircle => EnsureInstance()._softCircle;
+
+    /// <summary>
+    /// ライトに関係なく光って見える材質（Sprites/Default）。
+    /// </summary>
+    public static Material GlowMaterial => EnsureInstance()._material;
+
+    /// <summary>
     /// 倒したときの光の粒を出す。
     /// </summary>
     public static void Burst(Vector3 position, Color color)

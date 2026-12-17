@@ -20,6 +20,10 @@ GameObject:
   - component: {fileID: 7400000012}
   - component: {fileID: 7400000013}
   - component: {fileID: 7400000014}
+  - component: {fileID: 7400000015}
+  - component: {fileID: 7400000016}
+  - component: {fileID: 7400000017}
+  - component: {fileID: 7400000018}
   m_Layer: 6
   m_Name: Boss
   m_TagString: Untagged
@@ -37,7 +41,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 3, y: 3, z: 3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7400000111}
@@ -206,7 +210,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c1d7e2a9b3f45d8a6e0f1b2c3d4e5f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
-  _maxHp: 1200
+  _maxHp: 2000
+  _sneakMultiplier: 3
+  _showDamagePopup: 1
+  _popupSpread: {x: 0.4, y: 0.3}
+  _popupColor: {r: 1, g: 1, b: 1, a: 1}
+  _popupFontSize: 4
+  _strongHitMultiplier: 1.5
+  _strongPopupColor: {r: 1, g: 0.7, b: 0.2, a: 1}
+  _strongPopupFontSize: 6
   _darkPhaseHp: 200
   _lanterns:
   - {fileID: 7400000113}
@@ -253,6 +265,212 @@ MonoBehaviour:
   _orbitLightSharpness: 0.95
   _orbitFitToScreen: 1
   _orbitScreenMargin: 1
+--- !u!114 &7400000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e5f2a3b4c6d47e8b0f1a2b3c4d5e6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossShooter
+  _bulletPrefab: {fileID: 7500000003, guid: a1f2e3d4c5b647a8b9c0d1e2f3a4b5c6, type: 3}
+  _muzzleOffset: {x: -0.85, y: -0.1}
+  _bulletSpeed: 5
+  _firstDelay: 1
+  _patternInterval: 2
+  _patterns: 000000000100000002000000
+  _angerLevel: 1
+  _aimedCount: 3
+  _aimedCountPerLevel: 1
+  _aimedBurstInterval: 0.15
+  _fanCount: 3
+  _fanCountPerLevel: 1
+  _fanAngle: 50
+  _ringCount: 8
+  _ringCountPerLevel: 3
+  _ringRotateStep: 11
+--- !u!114 &7400000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2c3d4e5f6a748b9c0d1e2f3a4b5c6d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossAnger
+  _gaugePerSecond: 0.5
+  _gaugeDecayPerSecond: 0
+  _lanternsPerLevel: 2
+  _fillDuringEntrance: 0
+--- !u!114 &7400000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d4e5f6a7b849c0d1e2f3a4b5c6d7e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossMinionSpawner
+  _minionPrefabs:
+  - {fileID: 7800000001, guid: d9e0f1a2b3c44d5e8f9a0b1c2d3e4f50, type: 3}
+  - {fileID: 7700000001, guid: c8d9e0f1a2b34c4d9e0f1a2b3c4d5e6f, type: 3}
+  _firstDelay: 4
+  _intervalByLevel:
+  - 6
+  - 5
+  - 4
+  - 3.5
+  - 3
+  _maxAliveByLevel: 0200000002000000030000000300000004000000
+  _spawnMarginX: 1
+  _screenMarginY: 0.8
+  _avoidBossHalfHeight: 1.2
+  _minionDriftSpeed: 2
+--- !u!114 &7400000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4e5f6a7b8c94ad1e2f3a4b5c6d7e8f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossDefeatEffect
+  _shakeDuration: 1.6
+  _shakeStrength: 0.25
+  _flashInterval: 0.1
+  _flashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  _sinkDuration: 1
+  _sinkDistance: 2
+  _brightenDuration: 0.4
+  _brightIntensity: 1
+  _brightColor: {r: 0.75, g: 0.9, b: 1, a: 1}
+  _holdAfterBright: 1
+  _disableOnDefeat: []
+--- !u!114 &7400000014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5f6a7b8c9d04be2f3a4b5c6d7e8f9a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossStageLight
+  _brightIntensity: 0.8
+  _brightColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
+  _lanternsPerStep: 2
+  _enterFadeDuration: 2
+  _stepFadeDuration: 1
+--- !u!114 &7400000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aab810aededa463449a4b76c489bf8cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAwearness
+  _state: 0
+  _alertGauge: 0
+  _gaugeSpeed: 40
+  _stayAlerted: 1
+  _decayDelay: 3
+  OnStateChange:
+    m_PersistentCalls:
+      m_Calls: []
+  OnGaugeChanged:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &7400000016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f64a0b9c8d7e6f5a4b3c21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyLightSensor
+  _body: {fileID: 7400000007}
+  _bulletNoticeAmount: 10
+--- !u!114 &7400000017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f64a0b9c8d7e6f5a4b3c29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAlertMark
+  _height: 1.3
+  _fontSize: 7
+  _ringRadius: 0.42
+  _ringWidth: 0.08
+  _suspiciousColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  _alertColor: {r: 1, g: 0.2, b: 0.25, a: 1}
+  _ringBackAlpha: 0.25
+  _popScale: 1.8
+  _popTime: 0.25
+  _pulsePerSecond: 2
+  _lineMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  _sortingLayerName: Effect
+  _sortingOrder: 10
+--- !u!114 &7400000018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7400000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f64a0b9c8d7e6f5a4b3c36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossStealthCycle
+  _wanderSpeed: 1.5
+  _suspiciousSpeedRate: 0.3
+  _wanderPause: {x: 0.5, y: 1.5}
+  _areaLeftFromCenter: -1
+  _areaRightMargin: 1.5
+  _areaVerticalMargin: 1.5
+  _rampageSecondsFull: 9
+  _rampageSecondsEmpty: 4
+  _rampageShake: 0.2
+  _revealSeconds: 2.5
+  _fadeOutSeconds: 1.5
+  _fadeSinkDistance: 0.6
+  _diveSeconds: 1.5
+  _diveMinDistance: 5
+  _ignoreLightAfterDive: 1.5
+  _showEyeGlint: 1
+  _eyeOffset: {x: -0.55, y: 0.2}
+  _eyeSize: 0.3
+  _showEyeWhileHidden: 0
+  _eyeHiddenColor: {r: 0.8, g: 0.9, b: 1, a: 0.35}
+  _eyeRampageColor: {r: 1, g: 0.3, b: 0.2, a: 0.9}
 --- !u!1 &7400000110
 GameObject:
   m_ObjectHideFlags: 0
@@ -418,6 +636,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightArea
   _kind: 3
+  _matchLightRadius: 1
+  _buildConeCollider: 0
+  _coneSegments: 8
 --- !u!114 &7400000116
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -602,6 +823,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightArea
   _kind: 3
+  _matchLightRadius: 1
+  _buildConeCollider: 0
+  _coneSegments: 8
 --- !u!114 &7400000126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -786,6 +1010,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightArea
   _kind: 3
+  _matchLightRadius: 1
+  _buildConeCollider: 0
+  _coneSegments: 8
 --- !u!114 &7400000136
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -970,6 +1197,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightArea
   _kind: 3
+  _matchLightRadius: 1
+  _buildConeCollider: 0
+  _coneSegments: 8
 --- !u!114 &7400000146
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1154,6 +1384,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightArea
   _kind: 3
+  _matchLightRadius: 1
+  _buildConeCollider: 0
+  _coneSegments: 8
 --- !u!114 &7400000156
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1338,6 +1571,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightArea
   _kind: 3
+  _matchLightRadius: 1
+  _buildConeCollider: 0
+  _coneSegments: 8
 --- !u!114 &7400000166
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1357,111 +1593,3 @@ MonoBehaviour:
   _wobbleAngle: 4
   _wobbleSpeed: 0.6
   _arcSegments: 8
---- !u!114 &7400000010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7400000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5f2a3b4c6d47e8b0f1a2b3c4d5e6f7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossShooter
-  _bulletPrefab: {fileID: 7500000003, guid: a1f2e3d4c5b647a8b9c0d1e2f3a4b5c6, type: 3}
-  _muzzleOffset: {x: -2.5, y: -0.3}
-  _bulletSpeed: 5
-  _firstDelay: 1
-  _patternInterval: 2
-  _patterns:
-  - 0
-  - 1
-  - 2
-  _angerLevel: 1
-  _aimedCount: 3
-  _aimedCountPerLevel: 1
-  _aimedBurstInterval: 0.15
-  _fanCount: 3
-  _fanCountPerLevel: 1
-  _fanAngle: 50
-  _ringCount: 8
-  _ringCountPerLevel: 3
-  _ringRotateStep: 11
---- !u!114 &7400000011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7400000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2c3d4e5f6a748b9c0d1e2f3a4b5c6d7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossAnger
-  _gaugePerSecond: 0.5
-  _gaugeDecayPerSecond: 0
-  _lanternsPerLevel: 2
-  _fillDuringEntrance: 0
---- !u!114 &7400000012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7400000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3d4e5f6a7b849c0d1e2f3a4b5c6d7e8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossMinionSpawner
-  _minionPrefabs:
-  - {fileID: 7300000001, guid: 6761221eaaff4993939ce335e0fb2905, type: 3}
-  _firstDelay: 4
-  _intervalByLevel:
-  - 6
-  - 5
-  - 4
-  - 3.5
-  - 3
-  _maxAliveByLevel: 0200000002000000030000000300000004000000
-  _spawnMarginX: 1
-  _screenMarginY: 0.8
-  _avoidBossHalfHeight: 3.2
---- !u!114 &7400000013
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7400000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4e5f6a7b8c94ad1e2f3a4b5c6d7e8f9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossDefeatEffect
-  _shakeDuration: 1.6
-  _shakeStrength: 0.25
-  _flashInterval: 0.1
-  _flashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
-  _sinkDuration: 1
-  _sinkDistance: 2
-  _disableOnDefeat: []
---- !u!114 &7400000014
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7400000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e5f6a7b8c9d04be2f3a4b5c6d7e8f9a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossStageLight
-  _brightIntensity: 0.8
-  _brightColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  _lanternsPerStep: 2
-  _enterFadeDuration: 2
-  _stepFadeDuration: 1
