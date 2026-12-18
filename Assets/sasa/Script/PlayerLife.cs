@@ -10,7 +10,7 @@ using UnityEngine;
 public class PlayerLife : MonoBehaviour
 {
     [Tooltip("HP の最大値（ゲーム開始時の HP）")]
-    [SerializeField] private int _maxHp = 100;
+    [SerializeField] private int _startMaxHp = 100;
 
     [Tooltip("減る量を指定しないで当たったとき（Inspector のテスト被弾など）に減る HP")]
     [SerializeField] private int _defaultDamage = 20;
@@ -19,7 +19,7 @@ public class PlayerLife : MonoBehaviour
     [SerializeField] private int _goldFishHeal = 30;
 
     [Tooltip("被弾したあと、当たっても HP が減らない時間（秒）")]
-    [SerializeField] private float _invincibleTime = 1.5f;
+    [SerializeField] private float _invincibleSeconds = 1f;
 
     [Tooltip("無敵の間に、表示と非表示を切り替える間隔（秒）")]
     [SerializeField] private float _blinkInterval = 0.1f;
@@ -51,7 +51,7 @@ public class PlayerLife : MonoBehaviour
     /// <summary>
     /// HP の最大値を取得する。
     /// </summary>
-    public int MaxHp => _maxHp;
+    public int MaxHp => _startMaxHp;
 
     /// <summary>
     /// 今、被弾後の無敵時間中かを取得する。
@@ -61,8 +61,8 @@ public class PlayerLife : MonoBehaviour
     private void Awake()
     {
         // 最大 HP から始める
-        _maxHp = Mathf.Max(1, _maxHp);
-        _currentHp = _maxHp;
+        _startMaxHp = Mathf.Max(1, _startMaxHp);
+        _currentHp = _startMaxHp;
 
         if (_spriteRenderer == null)
         {
@@ -109,7 +109,7 @@ public class PlayerLife : MonoBehaviour
         GameEvents.RaisePlayerHit();
 
         _currentHp = Mathf.Max(_currentHp - damage, 0);
-        HpChanged?.Invoke(_currentHp, _maxHp);
+        HpChanged?.Invoke(_currentHp, _startMaxHp);
         Debug.Log($"残り HP：{_currentHp}");
 
         // HP が 0 になったらゲームオーバーを通知する
@@ -121,7 +121,7 @@ public class PlayerLife : MonoBehaviour
         }
 
         // 無敵時間を始めて、その間点滅させる
-        _invincibleEndTime = Time.time + _invincibleTime;
+        _invincibleEndTime = Time.time + _invincibleSeconds;
         StartCoroutine(BlinkWhileInvincible());
     }
 
@@ -130,14 +130,14 @@ public class PlayerLife : MonoBehaviour
     /// </summary>
     public void Heal(int amount)
     {
-        if (_currentHp <= 0 || amount <= 0 || _currentHp >= _maxHp)
+        if (_currentHp <= 0 || amount <= 0 || _currentHp >= _startMaxHp)
         {
             return;
         }
 
         int before = _currentHp;
-        _currentHp = Mathf.Min(_currentHp + amount, _maxHp);
-        HpChanged?.Invoke(_currentHp, _maxHp);
+        _currentHp = Mathf.Min(_currentHp + amount, _startMaxHp);
+        HpChanged?.Invoke(_currentHp, _startMaxHp);
         Healed?.Invoke(_currentHp - before);
     }
 
