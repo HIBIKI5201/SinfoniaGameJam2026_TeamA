@@ -182,7 +182,7 @@ MonoBehaviour:
   _alertGauge: 0
   _gaugeSpeed: 33
   _stayAlerted: 1
-  _decayDelay: 3
+  _decayDelay: 1
   OnStateChange:
     m_PersistentCalls:
       m_Calls: []

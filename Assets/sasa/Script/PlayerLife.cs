@@ -9,8 +9,9 @@ using UnityEngine;
 /// </summary>
 public class PlayerLife : MonoBehaviour
 {
-    [Tooltip("HP の最大値（ゲーム開始時の HP）")]
-    [SerializeField] private int _startMaxHp = 100;
+    // HP の最大値（ゲーム開始時の HP）。Unity が古い値をおぼえて上書きしないように、Inspector には出さずにここで決める
+    private const int StartMaxHp = 100;
+    private int _startMaxHp = StartMaxHp;
 
     [Tooltip("減る量を指定しないで当たったとき（Inspector のテスト被弾など）に減る HP")]
     [SerializeField] private int _defaultDamage = 20;
@@ -61,7 +62,7 @@ public class PlayerLife : MonoBehaviour
     private void Awake()
     {
         // 最大 HP から始める
-        _startMaxHp = Mathf.Max(1, _startMaxHp);
+        _startMaxHp = StartMaxHp;
         _currentHp = _startMaxHp;
 
         if (_spriteRenderer == null)
