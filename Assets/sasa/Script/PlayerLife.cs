@@ -10,7 +10,7 @@ using UnityEngine;
 public class PlayerLife : MonoBehaviour
 {
     [Tooltip("HP の最大値（ゲーム開始時の HP）")]
-    [SerializeField] private int _startMaxHp = 150;
+    [SerializeField] private int _startMaxHp = 100;
 
     [Tooltip("減る量を指定しないで当たったとき（Inspector のテスト被弾など）に減る HP")]
     [SerializeField] private int _defaultDamage = 20;
