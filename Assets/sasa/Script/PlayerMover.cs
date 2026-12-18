@@ -32,6 +32,9 @@ public class PlayerMover : MonoBehaviour
     // カメラのスクロール（いっしょに動くときに使う）
     private ScrollController _scroll;
 
+    // 自機の HP（無敵の間は弾を撃てないようにするために使う。村田が追加）
+    private PlayerLife _life;
+
     /// <summary>必要なコンポーネントを取得する。</summary>
     void Start()
     {
@@ -40,6 +43,7 @@ public class PlayerMover : MonoBehaviour
 
         _rigidbody2D = GetComponent<Rigidbody2D>();
         _boundsLimiter = GetComponent<PlayerBoundsLimiter>();
+        _life = GetComponent<PlayerLife>();
 
         if (Camera.main != null)
         {
@@ -66,8 +70,11 @@ public class PlayerMover : MonoBehaviour
 
         _isSlowMoving = _input.Player.Slow.IsPressed();
 
+        // 被弾したあとの無敵の間は撃てない（村田が追加）
+        bool canShoot = _life == null || !_life.IsInvincible;
+
         // Shootを押している間、弾を発射する
-        if (_input.Player.Shoot.IsPressed())
+        if (_input.Player.Shoot.IsPressed() && canShoot)
         {
             _shotTimer -= Time.deltaTime;
 
