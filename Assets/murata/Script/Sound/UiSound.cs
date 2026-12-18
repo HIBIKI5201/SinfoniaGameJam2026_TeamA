@@ -85,6 +85,7 @@ public class UiSound : MonoBehaviour,
     /// </summary>
     public void OnCancel(BaseEventData eventData)
     {
+        if (!IsVisible()) return;
         LumenSound.PlaySe(SeType.UiCancel, MinInterval);
     }
 
@@ -93,7 +94,7 @@ public class UiSound : MonoBehaviour,
     /// </summary>
     private void PlayMove()
     {
-        if (!_selectable.IsInteractable()) return;
+        if (!_selectable.IsInteractable() || !IsVisible()) return;
         LumenSound.PlaySe(SeType.UiMove, MinInterval);
     }
 
@@ -102,7 +103,28 @@ public class UiSound : MonoBehaviour,
     /// </summary>
     private void PlayDecide()
     {
+        if (!IsVisible()) return;
         LumenSound.PlaySe(IsCancel() ? SeType.UiCancel : SeType.UiDecide, MinInterval);
+    }
+
+    /// <summary>
+    /// ボタンが画面に見えているか。親の CanvasGroup で半分より薄くしてあるとき（出てくる前など）は見えていないとする。
+    /// </summary>
+    private bool IsVisible()
+    {
+        float alpha = 1f;
+        Transform current = transform;
+        while (current != null)
+        {
+            CanvasGroup group = current.GetComponent<CanvasGroup>();
+            if (group != null)
+            {
+                alpha *= group.alpha;
+                if (group.ignoreParentGroups) break;
+            }
+            current = current.parent;
+        }
+        return alpha >= 0.5f;
     }
 
     /// <summary>

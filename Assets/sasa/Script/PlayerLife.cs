@@ -10,7 +10,7 @@ using UnityEngine;
 public class PlayerLife : MonoBehaviour
 {
     [Tooltip("HP の最大値（ゲーム開始時の HP）")]
-    [SerializeField] private int _maxHp = 100;
+    [SerializeField] private int _maxHp = 150;
 
     [Tooltip("減る量を指定しないで当たったとき（Inspector のテスト被弾など）に減る HP")]
     [SerializeField] private int _defaultDamage = 20;
@@ -19,7 +19,7 @@ public class PlayerLife : MonoBehaviour
     [SerializeField] private int _goldFishHeal = 30;
 
     [Tooltip("被弾したあと、当たっても HP が減らない時間（秒）")]
-    [SerializeField] private float _invincibleTime = 1.5f;
+    [SerializeField] private float _invincibleTime = 1f;
 
     [Tooltip("無敵の間に、表示と非表示を切り替える間隔（秒）")]
     [SerializeField] private float _blinkInterval = 0.1f;
