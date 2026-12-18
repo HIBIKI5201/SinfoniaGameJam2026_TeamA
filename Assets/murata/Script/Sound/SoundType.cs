@@ -8,6 +8,8 @@ public enum BgmType
     Result,
     StageSelect,
     GameOver,
+    // ボスの HP が半分を切ったあと（あとから追加）
+    BossPinch,
 }
 
 // 鳴らせる効果音の種類。LumenSound.PlaySe にこれを渡す。
@@ -38,6 +40,8 @@ public enum SeType
     StealthKill,
     // ボス（あとから追加）
     BossShot,
+    // 金の魚を倒したとき（あとから追加。音がなければふつうの倒した音になる）
+    GoldFishKilled,
 }
 
 // 音量を変えられる場所。AudioMixer のグループ名と同じ名前にしてある。

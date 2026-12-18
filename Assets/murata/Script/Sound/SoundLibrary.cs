@@ -23,8 +23,8 @@ public class SoundLibrary : ScriptableObject
     {
         public SeType Type;
         public AudioClip Clip;
-        // この音だけの音量（0〜1）
-        [Range(0f, 1f)] public float Volume = 1f;
+        // この音だけの音量（0〜4）。1 より大きくすると元の音より大きくなる（ミキサーを最大にしても小さい音のため）
+        [Range(0f, 4f)] public float Volume = 1f;
     }
 
     [SerializeField] private BgmEntry[] _bgms = Array.Empty<BgmEntry>();

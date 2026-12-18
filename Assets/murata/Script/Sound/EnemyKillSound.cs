@@ -21,6 +21,12 @@ public static class EnemyKillSound
     /// </summary>
     private static void HandleDefeated(EnemyTakeDamage enemy, bool isStealth)
     {
+        // 金の魚は、回復するごほうびの音（入っていなければ、ふつうの音）
+        if (enemy != null && enemy.Type == EnemyType.GoldFish && LumenSound.HasSe(SeType.GoldFishKilled))
+        {
+            LumenSound.PlaySe(SeType.GoldFishKilled);
+            return;
+        }
         LumenSound.PlaySe(isStealth ? SeType.StealthKill : SeType.EnemyKilled);
     }
 }

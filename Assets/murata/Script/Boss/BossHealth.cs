@@ -43,6 +43,16 @@ public class BossHealth : MonoBehaviour, IDamageable
     // 提灯。0 番から順に消える
     [SerializeField] private BossLantern[] _lanterns = new BossLantern[0];
 
+    [Tooltip("オンにすると、ダメージを受けても提灯が消えない（倒れるまで全部ついたまま）")]
+    [SerializeField] private bool _keepLanternsLit = true;
+
+    [Header("BGM")]
+    [Tooltip("HP がこの割合以下になったら、BGM をピンチの曲（BossPinch）に切り替える（0〜1）")]
+    [SerializeField, Range(0f, 1f)] private float _pinchBgmRatio = 0.5f;
+
+    // ピンチの曲に切り替えたか（1 回だけにするため）
+    private bool _isPinchBgm;
+
     // 敵に入るダメージが上がる距離の境目（EnemyTakeDamage と同じ考え方。近いほど痛い）
     [SerializeField] private float _maxBonusRange = 10f;
 
@@ -77,7 +87,7 @@ public class BossHealth : MonoBehaviour, IDamageable
     public bool IsDefeated { get; private set; }
 
     // 提灯が 1 つ消えた。引数は残りの提灯の数
-    // 受け取る：怒りレベル（提灯が消えたら +1）・ステージの暗さ・演出
+    // 受け取る：ステージの暗さ・演出
     public event Action<int> LanternLost;
 
     // HP が変わった。引数は今の HP と最大 HP。受け取る：ボスの HP の表示
@@ -136,6 +146,7 @@ public class BossHealth : MonoBehaviour, IDamageable
         // 撃たれたことをボスに気づかせる（潜っている途中なら、そこで見つかって暴れ出す）
         if (_stealth != null) _stealth.OnHit(isSneak);
 
+        UpdatePinchBgm();
         UpdateLanterns();
 
         if (Hp <= 0)
@@ -176,7 +187,7 @@ public class BossHealth : MonoBehaviour, IDamageable
     /// </summary>
     private void UpdateLanterns()
     {
-        if (_lanterns.Length == 0) return;
+        if (_lanterns.Length == 0 || _keepLanternsLit) return;
 
         // 提灯の段階の HP を提灯の数で等分したとき、今いくつ残っているべきか
         // 端数は切り上げ（提灯の段階の HP が少しでも残っていれば 1 つは残る）。暗闇の段階に入ったら 0
@@ -204,6 +215,16 @@ public class BossHealth : MonoBehaviour, IDamageable
             GameFeel.HitStop(0.08f);
             if (_lanterns[index] != null) GameFeel.Burst(_lanterns[index].transform.position, new Color(1f, 0.6f, 0.2f, 1f));
         }
+    }
+
+    /// <summary>
+    /// HP が決めた割合を切ったら、1 回だけ BGM をピンチの曲にする（曲が入っていなければ今の曲のまま）。
+    /// </summary>
+    private void UpdatePinchBgm()
+    {
+        if (_isPinchBgm || Hp <= 0 || Hp > _maxHp * _pinchBgmRatio) return;
+        _isPinchBgm = true;
+        if (LumenSound.HasBgm(BgmType.BossPinch)) LumenSound.PlayBgm(BgmType.BossPinch);
     }
 
     /// <summary>

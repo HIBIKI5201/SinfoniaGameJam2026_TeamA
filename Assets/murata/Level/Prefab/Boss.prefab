@@ -324,7 +324,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossMinionSpawner
   _minionPrefabs:
   - {fileID: 7800000001, guid: d9e0f1a2b3c44d5e8f9a0b1c2d3e4f50, type: 3}
-  - {fileID: 7700000001, guid: c8d9e0f1a2b34c4d9e0f1a2b3c4d5e6f, type: 3}
   _firstDelay: 4
   _intervalByLevel:
   - 6

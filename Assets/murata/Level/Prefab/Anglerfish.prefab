@@ -216,10 +216,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyTakeDamage
   _type: 1
-  _hp: 150
+  _hp: 200
   _maxBonusRange: 10
   _maxMultipiler: 2
-  _sneakMultiplier: 5
+  _sneakMultiplier: 3
 --- !u!114 &7700000009
 MonoBehaviour:
   m_ObjectHideFlags: 0

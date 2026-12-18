@@ -59,6 +59,22 @@ public static class LumenSound
     }
 
     /// <summary>
+    /// 効果音を、ふだんより小さい音で鳴らす（volumeScale は 0〜1）。minInterval 秒以内に同じ音を鳴らしていたら鳴らさない。
+    /// カウントアップの「チチチ」のように、何回も重ねて鳴らす音を割れにくくするために使う。
+    /// </summary>
+    public static void PlaySeQuiet(SeType type, float volumeScale, float minInterval = 0f)
+    {
+        float now = Time.unscaledTime;
+        if (minInterval > 0f && _lastSeTimes.TryGetValue(type, out float last) && now - last < minInterval) return;
+        _lastSeTimes[type] = now;
+
+        SoundLibrary library = GetLibrary();
+        if (library == null || !library.TryGetSe(type, out SoundLibrary.SeEntry entry)) return;
+        if (!Sonority.TryGetSource(nameof(VolumeGroup.SE), out AudioSource source)) return;
+        source.PlayOneShot(entry.Clip, entry.Volume * Mathf.Clamp01(volumeScale));
+    }
+
+    /// <summary>
     /// BGM をフェードしながら切り替える。今と同じ曲なら流し直さない。音が入っていなければ BGM を止める。
     /// </summary>
     public static void PlayBgm(BgmType type, float fadeSeconds = DefaultFadeSeconds)
@@ -98,6 +114,24 @@ public static class LumenSound
     public static void SetVolume(VolumeGroup group, float volume)
     {
         Sonority.SetVolume(group.ToString(), Mathf.Clamp01(volume));
+    }
+
+    /// <summary>
+    /// type の BGM が SoundLibrary に入っているか調べる。
+    /// </summary>
+    public static bool HasBgm(BgmType type)
+    {
+        SoundLibrary library = GetLibrary();
+        return library != null && library.TryGetBgm(type, out _);
+    }
+
+    /// <summary>
+    /// type の効果音が SoundLibrary に入っているか調べる。
+    /// </summary>
+    public static bool HasSe(SeType type)
+    {
+        SoundLibrary library = GetLibrary();
+        return library != null && library.TryGetSe(type, out _);
     }
 
     /// <summary>

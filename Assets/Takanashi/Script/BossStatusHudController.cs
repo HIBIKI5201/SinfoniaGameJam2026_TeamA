@@ -32,6 +32,15 @@ public class BossStatusHudController : MonoBehaviour
     // ゲージが動かない原因を切り分けるための一時的な診断表示。確認後はチェックを外す。
     [SerializeField] private bool _showConnectionDiagnostics;
 
+    [Tooltip("ボス戦が始まったとき、HP バーが 0 から満タンまで伸びる秒数（村田が追加）。0 なら伸ばさない")]
+    [SerializeField] private float _introFillSeconds = 1.6f;
+
+    // HP バーが伸びている途中の経過秒数（伸ばしていないときはマイナス）
+    private float _introElapsed = -1f;
+
+    // HP バーが伸びるときの「チチチ」の音を、次に鳴らす経過秒数
+    private float _introNextTick;
+
     private BossHealth _bossHealth;
     private BossAnger _bossAnger;
     private RectTransform _rootRectTransform;
@@ -119,6 +128,8 @@ public class BossStatusHudController : MonoBehaviour
 
     private void Update()
     {
+        UpdateIntroFill();
+
         if (_isBossBattleActive)
         {
             // ボスの生成が開始イベントより後だった場合も、生成された時点で接続する。
@@ -173,6 +184,8 @@ public class BossStatusHudController : MonoBehaviour
     public void SetBossHealth(float currentHealth, float maxHealth)
     {
         float ratio = maxHealth > 0f ? currentHealth / maxHealth : 0f;
+        // 始まりの演出中は、伸びている長さまでしか出さない
+        if (_introElapsed >= 0f) ratio = Mathf.Min(ratio, _introElapsed / _introFillSeconds);
         SetFillRatio(_healthFillImage, ratio, _healthFillRectState);
     }
 
@@ -196,6 +209,8 @@ public class BossStatusHudController : MonoBehaviour
     private void OnBossStarted()
     {
         _isBossBattleActive = true;
+        _introElapsed = _introFillSeconds > 0f ? 0f : -1f;
+        _introNextTick = 0f;
         _hasLoggedConnectionError = false;
         ResetDisplay();
         ConnectToSpawnedBoss();
@@ -329,6 +344,30 @@ public class BossStatusHudController : MonoBehaviour
 
         _bossHealth = null;
         _bossAnger = null;
+    }
+
+    /// <summary>
+    /// ボス戦の始まりに、HP バーを 0 から満タンまで伸ばす（村田が追加）。
+    /// </summary>
+    private void UpdateIntroFill()
+    {
+        if (_introElapsed < 0f) return;
+
+        _introElapsed += Time.deltaTime;
+        if (_introElapsed >= _introNextTick)
+        {
+            _introNextTick += 0.07f;
+            LumenSound.PlaySeQuiet(SeType.UiMove, 0.3f);
+        }
+
+        if (_introElapsed >= _introFillSeconds)
+        {
+            _introElapsed = -1f;
+            LumenSound.PlaySeQuiet(SeType.UiDecide, 0.7f);
+        }
+
+        if (_bossHealth != null) SetBossHealth(_bossHealth.Hp, _bossHealth.MaxHp);
+        else SetFillRatio(_healthFillImage, _introElapsed >= 0f ? _introElapsed / _introFillSeconds : 1f, _healthFillRectState);
     }
 
     private void OnBossHealthChanged(int currentHealth, int maxHealth)

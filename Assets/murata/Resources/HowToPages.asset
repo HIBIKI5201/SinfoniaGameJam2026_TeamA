@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f64a0b9c8d7e6f5a4b3c63, type: 3}
+  m_Name: HowToPages
+  m_EditorClassIdentifier: 
+  _pages:
+  - Title: "\u305D\u3046\u3055"
+    Images:
+    - {fileID: 1797812971137684008, guid: 891571f839cb20c49ab75315a671ef8a, type: 3}
+    Captions:
+    - "\u3058\u3076\u3093\uFF08\u6F5C\u6C34\u8266\uFF09"
+    Body: "<color=#FFF299>WASD</color>\u3000\u3046\u3054\u304F\u3000\u3000\u3000<color=#FFF299>Space</color>\u3000\u5F3E\u3092\u3046\u3064\n<color=#FFF299>Shift</color>\u3000\u3086\u3063\u304F\u308A\u3046\u3054\u304F\n<color=#FFF299>F</color>\u3000\u3000\u30E9\u30A4\u30C8
+      ON / OFF\u3000<color=#FFF299>Esc</color>\u3000\u30DD\u30FC\u30BA"
+  - Title: "\u30E9\u30A4\u30C8\u3068\u6575"
+    Images:
+    - {fileID: 291351909045924676, guid: ff3f8e610257c964e9b4ee69f8343382, type: 3}
+    - {fileID: 5625380413679900847, guid: a29bd5b0137c37f4c9c9d7560e2bd1d0, type: 3}
+    Captions:
+    - "\u30B7\u30EB\u30D0\u30FC\u30D5\u30A3\u30C3\u30B7\u30E5"
+    - "\u30C1\u30E7\u30A6\u30C1\u30F3\u30A2\u30F3\u30B3\u30A6"
+    Body: "\u6DF1\u6D77\u306F\u307E\u3063\u304F\u3089\u3002\u30E9\u30A4\u30C8\u3092\u3064\u3051\u308B\u3068\u6575\u304C\u898B\u3048\u308B\u3002\n\u81EA\u6A5F\u306E\u5149\u306B\u5F53\u305F\u308B\u3068\u6575\u306F
+      <color=#FFF299>?</color>\uFF08\u3042\u3084\u3057\u3044\uFF09\u304B\u3089\n<color=#FF6666>!</color>\uFF08\u898B\u3064\u304B\u3063\u305F\uFF09\u306B\u306A\u308A\u3001\u304A\u305D\u3063\u3066\u304F\u308B\u3002\n\u30E9\u30A4\u30C8\u3092\u6D88\u3057\u3066\u304B\u304F\u308C\u308B\u304B\u3001\u898B\u3064\u304B\u308B\u524D\u306B\u5012\u305D\u3046\u3002"
+  - Title: "\u30B9\u30B3\u30A2"
+    Images:
+    - {fileID: 291351909045924676, guid: ff3f8e610257c964e9b4ee69f8343382, type: 3}
+    - {fileID: 5625380413679900847, guid: a29bd5b0137c37f4c9c9d7560e2bd1d0, type: 3}
+    - {fileID: 8966945178157639174, guid: a1b2c3d4e5f64a0b9c8d7e6f5a4b3c43, type: 3}
+    Captions:
+    - "100 \u70B9"
+    - "300 \u70B9"
+    - "1000\u70B9\u30FBHP \u56DE\u5FA9"
+    Body: "<color=#FFF299>\u6C17\u3065\u304B\u308C\u305A\u306B\u5012\u3059</color>\u3000\u30B9\u30B3\u30A2
+      \xD72\n<color=#FFF299>\u7D9A\u3051\u3066\u5012\u3059</color>\u3000\u30B3\u30F3\u30DC\u3067\u6700\u5927
+      \xD73\uFF083 \u79D2\u3067\u5207\u308C\u308B\uFF09\n<color=#FFF299>\u8FD1\u304F\u3067\u5012\u3059</color>\u3000\u3000\u8DDD\u96E2\u30DC\u30FC\u30CA\u30B9\n<color=#FFF299>\u91D1\u306E\u9B5A</color>\u306F\u5012\u3059\u3068
+      HP \u304C\u56DE\u5FA9\u3059\u308B!"
+  - Title: "\u30DC\u30B9"
+    Images:
+    - {fileID: 9142751539533780291, guid: 5f6c0b211971da24bb39748c9b3c76d8, type: 3}
+    Captions:
+    - "\u6DF1\u6D77\u306E\u30CC\u30B7"
+    Body: "\u3044\u3061\u3070\u3093\u5965\u306B\u3001\u4E3B\u304C\u5F85\u3063\u3066\u3044\u308B\u3002\n\u30DC\u30B9\u306F\u3068\u304D\u3069\u304D\u6697\u3084\u307F\u306B\u6F5C\u308B\u3002\u6C17\u3065\u304B\u308C\u308B\u524D\u306B\u6483\u3064\u3068\n<color=#FFF299>\u4E0D\u610F\u6253\u3061\u3067
+      3 \u500D\u30C0\u30E1\u30FC\u30B8</color>!\n\u30DC\u30B9\u306E\u8D64\u3044\u5149\u306B\u5165\u308B\u3068\u6012\u308A\u30B2\u30FC\u30B8Up\u3002\u65E9\u304F\u5012\u3059\u307B\u3069\u30BF\u30A4\u30E0\u30DC\u30FC\u30CA\u30B9\u304C\u5897\u3048\u308B\u3002"
