@@ -1,12 +1,14 @@
 using System;
 using UnityEngine;
 
-// ボスの光る弾。まっすぐ飛び、自機の体に当たったら残機を 1 減らして消える
+// ボスの光る弾。まっすぐ飛び、自機の体に当たったら HP を減らして消える（アンコウの弾もこれを使う）
 // 消えるときは Destroy せず、撃った BossShooter のプールに戻す（たくさん撃っても重くならないように）
 // 弾の Prefab の一番上に付ける。レイヤーは EnemyBullet、Collider2D は Is Trigger、Rigidbody2D は Kinematic
 [RequireComponent(typeof(Rigidbody2D))]
 public class BossBullet : MonoBehaviour
 {
+    [SerializeField, Tooltip("自機に当たったときに減らす HP"), Min(0)] private int _damage = 15;
+
     [SerializeField, Tooltip("撃ってから自然に消えるまでの秒数")] private float _lifeTime = 8f;
 
     [SerializeField, Tooltip("画面の外にこれだけ出たら消す（ワールドの長さ）")] private float _offscreenMargin = 2f;
@@ -52,7 +54,7 @@ public class BossBullet : MonoBehaviour
     }
 
     /// <summary>
-    /// 自機の体に当たったら残機を減らして消える。地形に当たっても消える。光の範囲（Trigger）は素通りする。
+    /// 自機の体に当たったら HP を減らして消える。地形に当たっても消える。光の範囲（Trigger）は素通りする。
     /// </summary>
     private void OnTriggerEnter2D(Collider2D other)
     {
@@ -64,7 +66,7 @@ public class BossBullet : MonoBehaviour
         PlayerLife player = other.GetComponentInParent<PlayerLife>();
         if (player != null)
         {
-            player.LoseLife();
+            player.TakeDamage(_damage);
             Release();
             return;
         }

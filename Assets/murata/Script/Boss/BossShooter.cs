@@ -58,6 +58,21 @@ public class BossShooter : MonoBehaviour
 
     [SerializeField, Tooltip("撃つたびに円をずらす角度（度）。同じ所に隙間ができ続けないようにする")] private float _ringRotateStep = 11f;
 
+    [Header("怒りレベルで増える攻撃")]
+    [SerializeField, Tooltip("怒りレベルが 1 上がるごとに、撃ち方の間の秒数を何割へらすか（0.12 なら レベル5 で 約半分）"), Range(0f, 0.2f)] private float _intervalShrinkPerLevel = 0.12f;
+
+    [SerializeField, Tooltip("怒りレベルが 1 上がるごとに、弾が何割速くなるか"), Range(0f, 0.2f)] private float _speedUpPerLevel = 0.07f;
+
+    [SerializeField, Tooltip("このレベルから、扇形と円形を 2 回続けて撃つ（2 回目は少しずらす）"), Range(1, 6)] private int _doubleWaveLevel = 3;
+
+    [SerializeField, Tooltip("このレベルから、扇形と円形のあとに自機を狙う弾も撃つ"), Range(1, 6)] private int _chaserLevel = 4;
+
+    [SerializeField, Tooltip("このレベルから、撃ち方のあとに渦巻きの弾を撒く"), Range(1, 6)] private int _spiralLevel = 5;
+
+    [SerializeField, Tooltip("渦巻きの弾の数")] private int _spiralCount = 16;
+
+    [SerializeField, Tooltip("渦巻きの 1 発ごとの間の秒数")] private float _spiralInterval = 0.06f;
+
     // 登場中は撃たないようにするため
     private BossEntrance _entrance;
 
@@ -149,7 +164,8 @@ public class BossShooter : MonoBehaviour
         _timer -= Time.deltaTime;
         if (_timer > 0f) return;
 
-        _timer = _patternInterval;
+        // 怒るほど、次の撃ち方までが短くなる
+        _timer = _patternInterval * Mathf.Max(0.3f, 1f - _intervalShrinkPerLevel * (_angerLevel - 1));
         if (_patterns == null || _patterns.Length == 0) return;
 
         ShotPattern pattern = _patterns[_patternIndex % _patterns.Length];
@@ -177,11 +193,51 @@ public class BossShooter : MonoBehaviour
                 StartCoroutine(FireAimedBurst(Mathf.Max(1, _aimedCount + _aimedCountPerLevel * levelUp)));
                 break;
             case ShotPattern.Fan:
-                FireFan(Mathf.Max(1, _fanCount + _fanCountPerLevel * levelUp));
-                break;
             case ShotPattern.Ring:
-                FireRing(Mathf.Max(1, _ringCount + _ringCountPerLevel * levelUp));
+                StartCoroutine(FireWaves(pattern, levelUp));
                 break;
+        }
+
+        // いちばん怒っているときは、渦巻きも撒く
+        if (_angerLevel >= _spiralLevel) StartCoroutine(FireSpiral());
+    }
+
+    /// <summary>
+    /// 扇形か円形を撃つ。怒りレベルが高いと、2 回目をずらして撃ち、自機を狙う弾も足す。
+    /// </summary>
+    private IEnumerator FireWaves(ShotPattern pattern, int levelUp)
+    {
+        int waves = _angerLevel >= _doubleWaveLevel ? 2 : 1;
+        for (int wave = 0; wave < waves; wave++)
+        {
+            if (_health != null && _health.IsDefeated) yield break;
+            if (pattern == ShotPattern.Fan)
+            {
+                // 2 回目は弾の間をうめるように、少しずらす
+                FireFan(Mathf.Max(1, _fanCount + _fanCountPerLevel * levelUp), wave == 0 ? 0f : _fanAngle / Mathf.Max(2, _fanCount + _fanCountPerLevel * levelUp) * 0.5f);
+            }
+            else
+            {
+                FireRing(Mathf.Max(1, _ringCount + _ringCountPerLevel * levelUp));
+            }
+            yield return new WaitForSeconds(0.35f);
+        }
+
+        if (_angerLevel >= _chaserLevel) yield return FireAimedBurst(2);
+    }
+
+    /// <summary>
+    /// 少しずつ角度を変えながら、渦巻きのように弾を撒く。
+    /// </summary>
+    private IEnumerator FireSpiral()
+    {
+        float start = Random.Range(0f, 360f);
+        for (int i = 0; i < _spiralCount; i++)
+        {
+            if (_health != null && _health.IsDefeated) yield break;
+            Shoot(start + i * 360f / _spiralCount * 1.5f);
+            if (i % 4 == 0) LumenSound.PlaySe(SeType.BossShot, 0.05f);
+            yield return new WaitForSeconds(_spiralInterval);
         }
     }
 
@@ -203,9 +259,9 @@ public class BossShooter : MonoBehaviour
     /// <summary>
     /// 自機の方へ、扇形に広げて撃つ。
     /// </summary>
-    private void FireFan(int count)
+    private void FireFan(int count, float offset = 0f)
     {
-        float center = AngleToPlayer();
+        float center = AngleToPlayer() + offset;
         for (int i = 0; i < count; i++)
         {
             // 1 発なら真ん中、2 発以上なら扇の端から端まで等分する
@@ -241,7 +297,8 @@ public class BossShooter : MonoBehaviour
 
         BossBullet bullet = _pool.Get();
         _activeBullets.Add(bullet);
-        bullet.Launch(MuzzlePosition, direction * _bulletSpeed, ReleaseBullet);
+        float speed = _bulletSpeed * (1f + _speedUpPerLevel * (_angerLevel - 1));
+        bullet.Launch(MuzzlePosition, direction * speed, ReleaseBullet);
     }
 
     /// <summary>

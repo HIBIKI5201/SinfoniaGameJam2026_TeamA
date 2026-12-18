@@ -1,34 +1,57 @@
-
+using System;
 using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// プレイヤーの残機を管理する。
+/// プレイヤーの HP を管理する。
+/// 当たったものによって減る量が変わる（体当たり・弾など、当たる側が決める）。
+/// 金色の魚を倒すと HP が回復する。
 /// </summary>
 public class PlayerLife : MonoBehaviour
 {
-    // Inspectorから設定する初期残機数
-    [SerializeField] private int _initialLives = 3;
+    [Tooltip("HP の最大値（ゲーム開始時の HP）")]
+    [SerializeField] private int _maxHp = 100;
 
-    // 被弾したあと、当たっても残機が減らない時間（秒）
+    [Tooltip("減る量を指定しないで当たったとき（Inspector のテスト被弾など）に減る HP")]
+    [SerializeField] private int _defaultDamage = 20;
+
+    [Tooltip("金色の魚を倒したときに回復する HP")]
+    [SerializeField] private int _goldFishHeal = 30;
+
+    [Tooltip("被弾したあと、当たっても HP が減らない時間（秒）")]
     [SerializeField] private float _invincibleTime = 1.5f;
 
-    // 無敵の間に、表示と非表示を切り替える間隔（秒）
+    [Tooltip("無敵の間に、表示と非表示を切り替える間隔（秒）")]
     [SerializeField] private float _blinkInterval = 0.1f;
 
-    // 点滅させる潜水艇の見た目。空なら同じオブジェクトの SpriteRenderer を使う
+    [Tooltip("点滅させる潜水艇の見た目。空なら同じオブジェクトの SpriteRenderer を使う")]
     [SerializeField] private SpriteRenderer _spriteRenderer;
 
-    // 現在の残機数
-    private int _currentLives;
+    // 現在の HP
+    private int _currentHp;
 
     // 無敵が終わる時刻（Time.time）
     private float _invincibleEndTime;
 
     /// <summary>
-    /// 現在の残機数を取得する。
+    /// HP が変わったときに知らせる（今の HP, 最大 HP）。HUD のバーなどで使う。
     /// </summary>
-    public int CurrentLives => _currentLives;
+    public event Action<int, int> HpChanged;
+
+    /// <summary>
+    /// HP が回復したときに知らせる（回復した量）。HUD の演出などで使う。
+    /// </summary>
+    public event Action<int> Healed;
+
+    /// <summary>
+    /// 現在の HP を取得する。
+    /// </summary>
+    public int CurrentHp => _currentHp;
+
+    /// <summary>
+    /// HP の最大値を取得する。
+    /// </summary>
+    public int MaxHp => _maxHp;
 
     /// <summary>
     /// 今、被弾後の無敵時間中かを取得する。
@@ -37,8 +60,9 @@ public class PlayerLife : MonoBehaviour
 
     private void Awake()
     {
-        // 初期残機数を現在の残機数に設定する
-        _currentLives = _initialLives;
+        // 最大 HP から始める
+        _maxHp = Mathf.Max(1, _maxHp);
+        _currentHp = _maxHp;
 
         if (_spriteRenderer == null)
         {
@@ -46,18 +70,36 @@ public class PlayerLife : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        EnemyTakeDamage.Defeated += OnEnemyDefeated;
+    }
+
+    private void OnDisable()
+    {
+        EnemyTakeDamage.Defeated -= OnEnemyDefeated;
+    }
+
     /// <summary>
-    /// プレイヤーが攻撃を受け、残機を1減らす。無敵時間中は何もしない。
+    /// 決まった量（Default Damage）だけ HP を減らす。
     /// </summary>
     public void LoseLife()
     {
-        // 残機が0なら、それ以上減らさない
-        if (_currentLives <= 0)
+        TakeDamage(_defaultDamage);
+    }
+
+    /// <summary>
+    /// プレイヤーが攻撃を受け、HP を減らす。無敵時間中は何もしない。
+    /// </summary>
+    public void TakeDamage(int damage)
+    {
+        // HP が 0 なら、それ以上減らさない
+        if (_currentHp <= 0 || damage <= 0)
         {
             return;
         }
 
-        // 無敵時間中なら、当たっても残機を減らさない
+        // 無敵時間中なら、当たっても HP を減らさない
         if (IsInvincible)
         {
             return;
@@ -66,14 +108,12 @@ public class PlayerLife : MonoBehaviour
         // 被弾したことを通知する
         GameEvents.RaisePlayerHit();
 
-        // 残機を1減らす
-        _currentLives--;
+        _currentHp = Mathf.Max(_currentHp - damage, 0);
+        HpChanged?.Invoke(_currentHp, _maxHp);
+        Debug.Log($"残り HP：{_currentHp}");
 
-        // 現在の残機数をConsoleに表示する
-        Debug.Log($"残り残機：{_currentLives}");
-
-        // 残機が0になったらゲームオーバーを通知する
-        if (_currentLives == 0)
+        // HP が 0 になったらゲームオーバーを通知する
+        if (_currentHp == 0)
         {
             GameEvents.RaisePlayerDied();
             Debug.Log("ゲームオーバーを通知");
@@ -83,6 +123,33 @@ public class PlayerLife : MonoBehaviour
         // 無敵時間を始めて、その間点滅させる
         _invincibleEndTime = Time.time + _invincibleTime;
         StartCoroutine(BlinkWhileInvincible());
+    }
+
+    /// <summary>
+    /// HP を回復する。最大値は超えない。HP が 0（ゲームオーバー後）なら何もしない。
+    /// </summary>
+    public void Heal(int amount)
+    {
+        if (_currentHp <= 0 || amount <= 0 || _currentHp >= _maxHp)
+        {
+            return;
+        }
+
+        int before = _currentHp;
+        _currentHp = Mathf.Min(_currentHp + amount, _maxHp);
+        HpChanged?.Invoke(_currentHp, _maxHp);
+        Healed?.Invoke(_currentHp - before);
+    }
+
+    /// <summary>
+    /// 金色の魚が倒されたら回復する。
+    /// </summary>
+    private void OnEnemyDefeated(EnemyTakeDamage enemy, bool isStealth)
+    {
+        if (enemy != null && enemy.Type == EnemyType.GoldFish)
+        {
+            Heal(_goldFishHeal);
+        }
     }
 
     /// <summary>
@@ -111,5 +178,14 @@ public class PlayerLife : MonoBehaviour
     private void TestLoseLife()
     {
         LoseLife();
+    }
+
+    /// <summary>
+    /// Inspector の右上の︙から回復させる。プレイ中だけ使う。
+    /// </summary>
+    [ContextMenu("テスト：回復する")]
+    private void TestHeal()
+    {
+        Heal(_goldFishHeal);
     }
 }

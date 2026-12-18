@@ -14,9 +14,75 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
   _bgms:
   - Type: 1
-    Clip: {fileID: 0}
-    Volume: 0
+    Clip: {fileID: 8300000, guid: 9b9cda289f300cd419c3b3a3d6b98b24, type: 3}
+    Volume: 1
+  - Type: 2
+    Clip: {fileID: 8300000, guid: cf1a8bd07094e534caced31abd92a614, type: 3}
+    Volume: 1
+  - Type: 0
+    Clip: {fileID: 8300000, guid: 4fb8b2d3732c0044f9caebabe729477c, type: 3}
+    Volume: 1
+  - Type: 6
+    Clip: {fileID: 8300000, guid: 94a04bd30b1855244af4a2784bee0cb0, type: 3}
+    Volume: 1
   _ses:
   - Type: 0
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 4d6a5088b70a65e4db7f06aaaf062326, type: 3}
+    Volume: 3.03
+  - Type: 1
+    Clip: {fileID: 8300000, guid: daafa9c624864de47a7cd3d1f8340fe3, type: 3}
+    Volume: 2.08
+  - Type: 2
+    Clip: {fileID: 8300000, guid: d34d2479466cf2a4d8d084a7c667fc61, type: 3}
+    Volume: 2.18
+  - Type: 15
+    Clip: {fileID: 8300000, guid: 1ba572e6dbe5f1f43a4784985d0f138c, type: 3}
+    Volume: 2.2
+  - Type: 6
+    Clip: {fileID: 8300000, guid: 8896ccba5ad1a5048940f53b51f0d924, type: 3}
+    Volume: 2.13
+  - Type: 3
+    Clip: {fileID: 8300000, guid: d86285dff711a8f43a68fba13210fbd2, type: 3}
+    Volume: 2.13
+  - Type: 4
+    Clip: {fileID: 8300000, guid: 02db670b541e1eb4796c0d648c0b7edd, type: 3}
+    Volume: 2.13
+  - Type: 7
+    Clip: {fileID: 8300000, guid: cb31938ff0af5a443ac6d7ef6c583e7f, type: 3}
+    Volume: 1.99
+  - Type: 8
+    Clip: {fileID: 8300000, guid: 1944a36986112064bb84d8ef716e64dc, type: 3}
+    Volume: 2.04
+  - Type: 12
+    Clip: {fileID: 8300000, guid: d18a5d2133cb2324ba6abf54b602a724, type: 3}
+    Volume: 2.21
+  - Type: 13
+    Clip: {fileID: 8300000, guid: 370f0972eb61abe4e91e8793d3d5168d, type: 3}
+    Volume: 2.2
+  - Type: 1
+    Clip: {fileID: 8300000, guid: daafa9c624864de47a7cd3d1f8340fe3, type: 3}
+    Volume: 2.04
+  - Type: 9
+    Clip: {fileID: 8300000, guid: 8d9a27b4bddc17a49947eefc1be81290, type: 3}
+    Volume: 2.13
+  - Type: 10
+    Clip: {fileID: 8300000, guid: bf6dcd54e33d3604f8e7675ed0db3d9b, type: 3}
+    Volume: 0.7
+  - Type: 11
+    Clip: {fileID: 8300000, guid: a3fb2afee0278d549a2f994835ab5533, type: 3}
+    Volume: 0.7
+  - Type: 14
+    Clip: {fileID: 8300000, guid: ea8a4a48d0617a648a6173d4ef34ea3e, type: 3}
+    Volume: 1.93
+  - Type: 1
+    Clip: {fileID: 8300000, guid: daafa9c624864de47a7cd3d1f8340fe3, type: 3}
     Volume: 0
+  - Type: 16
+    Clip: {fileID: 8300000, guid: d34d2479466cf2a4d8d084a7c667fc61, type: 3}
+    Volume: 2.18
+  - Type: 17
+    Clip: {fileID: 8300000, guid: 53e690e6259744b46b65be5acbf967b2, type: 3}
+    Volume: 1.5
+  - Type: 18
+    Clip: {fileID: 8300000, guid: c0054ae0940a303499b0486abfe1806b, type: 3}
+    Volume: 2

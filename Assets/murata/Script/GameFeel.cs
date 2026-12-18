@@ -48,6 +48,8 @@ public class GameFeel : MonoBehaviour
     // 倒した敵の種類ごとの粒の色
     private static readonly Color SkeletonBurstColor = new Color(0.8f, 0.95f, 1f, 1f);
     private static readonly Color AnglerBurstColor = new Color(1f, 0.85f, 0.4f, 1f);
+    // 金色のボーナス魚を倒したときの光の粒の色
+    private static readonly Color GoldBurstColor = new Color(1f, 0.78f, 0.1f, 1f);
     // ステルスキル（気づかれる前に倒した）ときの粒の色
     private static readonly Color StealthBurstColor = new Color(1f, 0.95f, 0.3f, 1f);
 
@@ -187,9 +189,11 @@ public class GameFeel : MonoBehaviour
     {
         if (enemy == null) return;
 
-        Color color = isStealth
-            ? StealthBurstColor
-            : (enemy.Type == EnemyType.Anglerfish ? AnglerBurstColor : SkeletonBurstColor);
+        Color color = enemy.Type == EnemyType.GoldFish
+            ? GoldBurstColor
+            : isStealth
+                ? StealthBurstColor
+                : (enemy.Type == EnemyType.Anglerfish ? AnglerBurstColor : SkeletonBurstColor);
         Burst(enemy.transform.position, color);
         HitStop(KillHitStopSeconds);
 

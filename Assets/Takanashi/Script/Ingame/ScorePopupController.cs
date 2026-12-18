@@ -123,13 +123,9 @@ public class ScorePopupController : MonoBehaviour
             closeBonusScore);
         text.color = ChooseColor(isStealth, comboMultiplier, closeBonusScore);
 
-        // コンボが続くほど、数字を大きく・色を強くする（爽快感）
+        // コンボが続くほど、数字を大きくする（爽快感）
         float comboLevel = Mathf.Clamp01((comboMultiplier - 1f) / Mathf.Max(_maxComboForEffect - 1f, 0.01f));
         text.fontSize = _fontSize * Mathf.Lerp(1f, _maxComboFontScale, comboLevel);
-        if (!isStealth && comboMultiplier > 1.01f)
-        {
-            text.color = Color.Lerp(_comboColor, _maxComboColor, comboLevel);
-        }
         rectTransform.anchoredPosition = localPosition;
         rectTransform.SetAsLastSibling();
         canvasGroup.alpha = 1f;
@@ -303,17 +299,8 @@ public class ScorePopupController : MonoBehaviour
 
     private Color ChooseColor(bool isStealth, float comboMultiplier, int closeBonusScore)
     {
-        if (isStealth)
-        {
-            return _stealthColor;
-        }
-
-        if (comboMultiplier > 1.01f)
-        {
-            return _comboColor;
-        }
-
-        return closeBonusScore > 0 ? _closeColor : _normalColor;
+        // 色は 2 種類だけ：コンボが最大（×3）のときは赤、それ以外は黄色
+        return comboMultiplier >= _maxComboForEffect - 0.01f ? _maxComboColor : _stealthColor;
     }
 
     private string FormatMultiplier(float multiplier)

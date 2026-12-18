@@ -115,6 +115,9 @@ public class GameFlowController : MonoBehaviour
             PlayerPrefs.Save();
         }
 
+        // タイトルのランキングにも記録する（名前はタイトルのランキング画面で入れたもの）
+        RankingStore.Submit(totalScore);
+
         GameResultData.SetResult(
             isClear: isClear,
             score: totalScore,

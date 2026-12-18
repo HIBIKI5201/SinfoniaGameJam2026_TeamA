@@ -19,6 +19,9 @@ public class EnemyEyeColor : MonoBehaviour
     [Tooltip("「！」になった瞬間に、目を少し大きくする倍率（1 なら変えない）")]
     [SerializeField] private float _alertEyeScale = 1.4f;
 
+    [Tooltip("オンにすると、ふだん（何も気づいていないとき）は目を消す。「？」「！」のときだけ光る")]
+    [SerializeField] private bool _hideWhenNormal;
+
     private EnemyAwearness _awareness;
 
     // 目のもとの大きさ
@@ -65,6 +68,7 @@ public class EnemyEyeColor : MonoBehaviour
         if (_eye == null) return;
 
         bool alerted = state == AwarenessState.Alerted;
+        _eye.enabled = !_hideWhenNormal || state != AwarenessState.Normal;
         _eye.color = alerted ? _alertColor : _normalColor;
         _eye.transform.localScale = alerted ? _eyeBaseScale * _alertEyeScale : _eyeBaseScale;
     }

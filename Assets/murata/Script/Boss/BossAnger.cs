@@ -3,7 +3,7 @@ using UnityEngine;
 
 // ボスの怒りゲージ（0〜1）と怒りレベル（1〜5）
 // 自機が提灯の光（サーチライト / 周回の丸い光）に入っている間ゲージがたまり、満タンでレベル +1（ゲージは 0 に戻る）
-// 提灯が 2 つ消えるたびにも、レベルを直接 +1 する（数は Lanterns Per Level で変えられる）。レベルは 5 で止まる
+// ほかに上がるのは、ボスの HP が半分（Hp Raise Ratio）を下回ったときの 1 回だけ。攻撃を当てたり提灯を消したりしても上がらない。レベルは 5 で止まる
 // レベルが変わったら GameEvents.RaiseBossAngerChanged で知らせる（弾の数・画面の縁の色・UI・音が受け取る）
 // ボスの Prefab の一番上（BossHealth と同じところ）に付ける
 [RequireComponent(typeof(BossHealth))]
@@ -16,7 +16,7 @@ public class BossAnger : MonoBehaviour
 
     [SerializeField, Tooltip("光から出ている間、1 秒あたりに減るゲージの量。0 なら減らない")] private float _gaugeDecayPerSecond = 0.1f;
 
-    [SerializeField, Tooltip("提灯がこの数だけ消えるたびに、怒りレベルを +1 する。2 なら 2 つ・4 つ・6 つ目で上がる。0 なら提灯では上がらない")] private int _lanternsPerLevel = 2;
+    [SerializeField, Tooltip("ボスの HP がこの割合を下回ったとき、怒りレベルを 1 回だけ +1 する。0.5 なら半分。0 なら HP では上がらない"), Range(0f, 1f)] private float _hpRaiseRatio = 0.5f;
 
     [SerializeField, Tooltip("登場中も光に入ったらゲージをためるか。オフなら登場が終わってからたまる")] private bool _fillDuringEntrance = false;
 
@@ -26,8 +26,8 @@ public class BossAnger : MonoBehaviour
     // 自機の体の当たり判定（光に触れているかを調べる相手）
     private Collider2D _playerBody;
 
-    // ここまでに消えた提灯の数
-    private int _lostLanternCount;
+    // HP が半分を下回ってレベルを上げたか（1 回だけにするため）
+    private bool _hasRaisedByHp;
 
     // 今の怒りゲージ（0〜1）
     public float Gauge { get; private set; }
@@ -52,12 +52,12 @@ public class BossAnger : MonoBehaviour
 
     private void OnEnable()
     {
-        _health.LanternLost += OnLanternLost;
+        _health.HpChanged += OnHpChanged;
     }
 
     private void OnDisable()
     {
-        _health.LanternLost -= OnLanternLost;
+        _health.HpChanged -= OnHpChanged;
     }
 
     /// <summary>
@@ -127,17 +127,15 @@ public class BossAnger : MonoBehaviour
     }
 
     /// <summary>
-    /// 提灯が決まった数だけ消えるたびに、怒りレベルを上げる。
+    /// HP が決めた割合を初めて下回ったときだけ、怒りレベルを 1 上げる。
     /// </summary>
-    private void OnLanternLost(int remaining)
+    private void OnHpChanged(int hp, int maxHp)
     {
-        if (_lanternsPerLevel <= 0) return;
+        if (_hasRaisedByHp || _hpRaiseRatio <= 0f || maxHp <= 0 || hp <= 0) return;
+        if (hp >= maxHp * _hpRaiseRatio) return;
 
-        _lostLanternCount++;
-        if (_lostLanternCount % _lanternsPerLevel == 0)
-        {
-            AddLevel(1);
-        }
+        _hasRaisedByHp = true;
+        AddLevel(1);
     }
 
     /// <summary>

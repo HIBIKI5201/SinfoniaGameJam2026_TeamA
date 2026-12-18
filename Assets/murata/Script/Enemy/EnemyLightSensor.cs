@@ -14,6 +14,9 @@ public class EnemyLightSensor : MonoBehaviour
     [Tooltip("弾の光に入ったとき、すぐ足すゲージの量（ゲージは 100 で満タン）")]
     [SerializeField] private float _bulletNoticeAmount = 10f;
 
+    // 今、自機の光か弾の光に入っているか（金色の魚の見え方などで使う）
+    public bool IsInPlayerLight { get; private set; }
+
     private EnemyAwearness _awareness;
 
     // 体に重なっている当たり判定（毎回作らないように使い回す）
@@ -82,6 +85,7 @@ public class EnemyLightSensor : MonoBehaviour
         _bulletLights.Clear();
         _bulletLights.UnionWith(_bulletLightsNow);
 
+        IsInPlayerLight = inPlayerLight;
         _awareness.SetPlayerInSight(inPlayerLight);
     }
 
@@ -90,6 +94,7 @@ public class EnemyLightSensor : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
+        IsInPlayerLight = false;
         if (_awareness != null) _awareness.SetPlayerInSight(false);
         _bulletLights.Clear();
     }

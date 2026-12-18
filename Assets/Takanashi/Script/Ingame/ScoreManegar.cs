@@ -10,6 +10,7 @@ public class ScoreManager : MonoBehaviour
 {
     private const int SkeletonFishScore = 100;
     private const int AnglerfishScore = 300;
+    private const int GoldFishScore = 1000;
     private const float DefaultComboMultiplier = 1f;
 
     [SerializeField] private float _comboWindowSeconds = 3f;
@@ -184,6 +185,8 @@ public class ScoreManager : MonoBehaviour
                 return SkeletonFishScore;
             case EnemyType.Anglerfish:
                 return AnglerfishScore;
+            case EnemyType.GoldFish:
+                return GoldFishScore;
             default:
                 Debug.LogError($"未対応の敵の種類です: {type}", this);
                 return 0;

@@ -1,10 +1,13 @@
 using UnityEngine;
 
-// 敵の体が自機の体にぶつかったら、自機の残機を 1 減らす（体当たり）
+// 敵の体が自機の体にぶつかったら、自機の HP を減らす（体当たり）
 // ぶつかった敵は消える（スコアは入らない）
 // 敵の Prefab の一番上（Rigidbody2D と、Is Trigger ではない Collider2D がある所）に付ける
 public class EnemyBodyHit : MonoBehaviour
 {
+    [Tooltip("ぶつかったときに減らす自機の HP")]
+    [SerializeField, Min(0)] private int _damage = 20;
+
     [Tooltip("ぶつかったら自分も消えるか")]
     [SerializeField] private bool _destroyOnHit = true;
 
@@ -25,7 +28,7 @@ public class EnemyBodyHit : MonoBehaviour
     }
 
     /// <summary>
-    /// 自機の体にぶつかったら残機を減らす。
+    /// 自機の体にぶつかったら HP を減らす。
     /// </summary>
     private void OnCollisionEnter2D(Collision2D collision)
     {
@@ -35,7 +38,7 @@ public class EnemyBodyHit : MonoBehaviour
         PlayerLife player = collision.collider.GetComponentInParent<PlayerLife>();
         if (player == null) return;
 
-        player.LoseLife();
+        player.TakeDamage(_damage);
 
         if (_destroyOnHit)
         {
